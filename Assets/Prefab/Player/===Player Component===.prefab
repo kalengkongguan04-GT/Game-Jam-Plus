@@ -18,6 +18,7 @@ GameObject:
   - component: {fileID: 2515297337423553842}
   - component: {fileID: 2167961399502113518}
   - component: {fileID: 8291722329890013858}
+  - component: {fileID: 2426030735815411291}
   m_Layer: 20
   m_Name: ===Player Component===
   m_TagString: Player
@@ -62,9 +63,10 @@ MonoBehaviour:
   animator: {fileID: 5069730651545924351}
   faceTowardCursor: 0
   debugAnimation: 0
-  footstepSound: {fileID: 0}
-  footstepInterval: 0.35
+  footstepSound: {fileID: 8300000, guid: f5e3d1b511ca2b24187322f8e289ff84, type: 3}
+  footstepInterval: 0.61
   footstepVolume: 0.7
+  footstepPitchRange: {x: 0.95, y: 1.05}
 --- !u!212 &3357035580169901949
 SpriteRenderer:
   m_ObjectHideFlags: 0
@@ -307,7 +309,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   maxEnergy: 100
-  regenPerSecond: 15
+  regenPerSecond: 20
   regenPaused: 0
   infinite: 0
 --- !u!114 &2167961399502113518
@@ -348,6 +350,31 @@ MonoBehaviour:
   hideCursor: 1
   confineCursorToWindow: 1
   showCursorWhenPaused: 1
+--- !u!114 &2426030735815411291
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 350908607598709760}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 843e7033b4089a445bc6ea5d8a36eecf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  laserClip: {fileID: 8300000, guid: 1e5c4edfd98ed6e478b98d7e5fd335d4, type: 3}
+  laserVolume: 0.8
+  laserPitchRange: {x: 0.95, y: 1.05}
+  dashClip: {fileID: 8300000, guid: ff3f5db3694630e4784bd3a2301c0553, type: 3}
+  dashVolume: 0.8
+  cutDashOnEnd: 0
+  shieldStartClip: {fileID: 8300000, guid: d503ff3d66061fc47a7c4d4799622f2a, type: 3}
+  shieldLoopClip: {fileID: 0}
+  shieldEndClip: {fileID: 0}
+  shieldVolume: 0.6
+  shieldFadeOut: 0.1
+  cutShieldStartOnEnd: 1
+  debugLog: 0
 --- !u!1 &2480461498319758585
 GameObject:
   m_ObjectHideFlags: 0

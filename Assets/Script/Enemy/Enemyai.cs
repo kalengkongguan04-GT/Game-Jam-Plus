@@ -11,7 +11,7 @@ namespace Cainos.PixelArtTopDown_Basic
     }
 
     [RequireComponent(typeof(Rigidbody2D))]
-    public class EnemyAI : MonoBehaviour, IHittable
+    public class EnemyAI : MonoBehaviour, IHittable, IEnemyAnimSource
     {
         // Daftar semua musuh yang sedang hidup (dipakai pemisahan antar musuh dan cheat)
         public static readonly List<EnemyAI> All = new List<EnemyAI>();
@@ -59,10 +59,21 @@ namespace Cainos.PixelArtTopDown_Basic
         [Header("Animasi / Mati")]
         public float deathDestroyDelay = 0.6f;   // lama menunggu animasi mati sebelum musuh dihapus (0 = langsung)
 
+        [Header("Juice & Feedback")]
+        public bool enableJuice = true;
+        public float spawnPopDuration = 0.22f;
+        public float knockbackSpeed = 6.5f;
+        public float knockbackDuration = 0.14f;
+        public Color rangedWindupColor = new Color(1f, 0.45f, 0.3f, 1f);
+        public Color muzzleSparkColor = new Color(1f, 0.4f, 0.2f, 1f);
+        public Color deathSparkColor = new Color(0.45f, 0.95f, 1f, 1f);
+        public GameObject deathEffectPrefab;
+
         // Status untuk EnemyAnimator
         public bool IsChasing => isChasing;
         public bool IsAttacking => isAttacking;
         public bool IsDead { get; private set; }
+        public float DeathDestroyDelay => deathDestroyDelay;
 
         // Event untuk animasi / SFX
         public event System.Action OnWindupStart;   // aba-aba serangan mulai
@@ -76,6 +87,10 @@ namespace Cainos.PixelArtTopDown_Basic
         private float nextAttackTime;
         private int lastLayer;
         private Collider2D ownCollider;
+        private SpriteRenderer spriteRenderer;
+        private Vector3 baseScale = Vector3.one;
+        private Color baseColor = Color.white;
+        private bool hasEnemyAnimator;
 
         private void OnEnable()  { All.Add(this); }
         private void OnDisable() { All.Remove(this); }
@@ -87,6 +102,10 @@ namespace Cainos.PixelArtTopDown_Basic
             rb.freezeRotation = true;  // musuh tidak ikut berputar saat bertabrakan
             if (meleeTelegraph != null) meleeTelegraph.SetActive(false);
             ownCollider = GetComponent<Collider2D>();
+            spriteRenderer = GetComponentInChildren<SpriteRenderer>();
+            baseScale = transform.localScale;
+            if (spriteRenderer != null) baseColor = spriteRenderer.color;
+            hasEnemyAnimator = GetComponent<EnemyAnimator>() != null;
             ApplyEnemyLayer();
             lastLayer = gameObject.layer;
         }
@@ -97,6 +116,36 @@ namespace Cainos.PixelArtTopDown_Basic
             lastLayer = gameObject.layer;
             var p = GameObject.FindGameObjectWithTag("Player");
             if (p != null) player = p.transform;
+
+            if (enableJuice && spawnPopDuration > 0f && !IsDead)
+                StartCoroutine(SpawnPopRoutine());
+        }
+
+        private IEnumerator SpawnPopRoutine()
+        {
+            Vector3 startScale = baseScale * 0.35f;
+            float t = 0f;
+            while (t < spawnPopDuration && !IsDead)
+            {
+                t += Time.deltaTime;
+                float k = Mathf.Clamp01(t / spawnPopDuration);
+                float ease = 1f - (1f - k) * (1f - k);
+                transform.localScale = Vector3.Lerp(startScale, baseScale, ease);
+
+                if (spriteRenderer != null)
+                {
+                    Color c = baseColor;
+                    c.a = baseColor.a * ease;
+                    spriteRenderer.color = c;
+                }
+                yield return null;
+            }
+
+            if (!IsDead)
+            {
+                transform.localScale = baseScale;
+                if (spriteRenderer != null) spriteRenderer.color = baseColor;
+            }
         }
 
         private void Update()
@@ -225,7 +274,24 @@ namespace Cainos.PixelArtTopDown_Basic
             isAttacking = true;
             rb.velocity = Vector2.zero;
             OnWindupStart?.Invoke();
-            yield return new WaitForSeconds(windupTime);
+
+            if (enableJuice && spriteRenderer != null && windupTime > 0f)
+            {
+                float t = 0f;
+                while (t < windupTime)
+                {
+                    t += Time.deltaTime;
+                    float pulse = 0.5f + 0.5f * Mathf.Sin(t * 28f);
+                    spriteRenderer.color = Color.Lerp(baseColor, rangedWindupColor, pulse);
+                    yield return null;
+                }
+                spriteRenderer.color = baseColor;
+            }
+            else
+            {
+                yield return new WaitForSeconds(windupTime);
+            }
+
             OnAttackFire?.Invoke();
 
             if (player != null && projectilePrefab != null)
@@ -235,6 +301,13 @@ namespace Cainos.PixelArtTopDown_Basic
                 GameObject bullet = Instantiate(projectilePrefab, origin, Quaternion.identity);
                 var proj = bullet.GetComponent<EnemyProjectile>();
                 if (proj != null) proj.Init(dir, projectileSpeed);
+
+                if (enableJuice)
+                {
+                    int layerId = spriteRenderer != null ? spriteRenderer.sortingLayerID : 0;
+                    int order = spriteRenderer != null ? spriteRenderer.sortingOrder + 1 : 2;
+                    CombatFeedback.SpawnBurst(origin, muzzleSparkColor, layerId, order, 5, 3.2f, 0.16f, 0.11f);
+                }
             }
 
             nextAttackTime = Time.time + shootCooldown;
@@ -305,13 +378,17 @@ namespace Cainos.PixelArtTopDown_Basic
             meleeTelegraph.SetActive(show);
         }
 
-        // Dipanggil PlayerSkills saat laser mengenai musuh
-        public void OnLaserHit()
+        // Dipanggil PlayerSkills saat laser mengenai musuh (atau DevCheats tanpa arah)
+        public void OnLaserHit() => OnLaserHit(Vector2.zero);
+
+        public void OnLaserHit(Vector2 hitDirection)
         {
             if (IsDead) return;
             IsDead = true;
 
             StopAllCoroutines();
+            transform.localScale = baseScale;
+            if (spriteRenderer != null) spriteRenderer.color = baseColor;
             ShowTelegraph(Vector2.right, false);
             rb.velocity = Vector2.zero;
             All.Remove(this); // tidak ikut dorong-mendorong musuh lain lagi
@@ -319,8 +396,52 @@ namespace Cainos.PixelArtTopDown_Basic
             foreach (var c in GetComponentsInChildren<Collider2D>())
                 c.enabled = false;
 
+            if (enableJuice)
+            {
+                int layerId = spriteRenderer != null ? spriteRenderer.sortingLayerID : 0;
+                int order = spriteRenderer != null ? spriteRenderer.sortingOrder + 2 : 4;
+                CombatFeedback.SpawnBurst(transform.position, deathSparkColor, layerId, order, 10, 5.0f, 0.28f, 0.14f);
+                if (deathEffectPrefab != null)
+                    Instantiate(deathEffectPrefab, transform.position, Quaternion.identity);
+
+                if (deathDestroyDelay > 0f && gameObject.activeInHierarchy)
+                    StartCoroutine(DeathJuiceRoutine(hitDirection));
+            }
+
             OnDied?.Invoke();
             Destroy(gameObject, deathDestroyDelay);
+        }
+
+        private IEnumerator DeathJuiceRoutine(Vector2 hitDirection)
+        {
+            Vector2 knockDir = hitDirection.sqrMagnitude > 0.001f ? hitDirection.normalized : Vector2.zero;
+            if (knockDir != Vector2.zero && knockbackSpeed > 0f && knockbackDuration > 0f)
+            {
+                float t = 0f;
+                while (t < knockbackDuration)
+                {
+                    t += Time.deltaTime;
+                    float k = 1f - Mathf.Clamp01(t / knockbackDuration);
+                    rb.velocity = knockDir * (knockbackSpeed * k);
+                    yield return null;
+                }
+                rb.velocity = Vector2.zero;
+            }
+
+            // Fallback visual kalau musuh tidak memakai EnemyAnimator
+            if (!hasEnemyAnimator && spriteRenderer != null)
+            {
+                float remain = Mathf.Max(0.05f, deathDestroyDelay - knockbackDuration);
+                float t = 0f;
+                while (t < remain)
+                {
+                    t += Time.deltaTime;
+                    Color c = baseColor;
+                    c.a = baseColor.a * (1f - Mathf.Clamp01(t / remain));
+                    spriteRenderer.color = c;
+                    yield return null;
+                }
+            }
         }
 
         private void OnDrawGizmosSelected()

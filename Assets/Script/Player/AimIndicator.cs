@@ -50,6 +50,8 @@ namespace Cainos.PixelArtTopDown_Basic
         {
             ApplyCursorState();
 
+            if (PauseManager.IsInputBlocked) return;
+
             // Arah dihitung dari ArrowPivot. PlayerSkills memakai titik dan arah yang SAMA persis,
             // jadi panah, laser, shield, dan dash selalu searah.
             Direction = ComputeDirection();

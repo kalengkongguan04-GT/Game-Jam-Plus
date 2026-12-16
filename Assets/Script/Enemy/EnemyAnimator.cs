@@ -4,14 +4,25 @@ using UnityEngine;
 
 namespace Cainos.PixelArtTopDown_Basic
 {
+    public interface IEnemyAnimSource
+    {
+        bool IsChasing { get; }
+        bool IsAttacking { get; }
+        bool IsDead { get; }
+        float DeathDestroyDelay { get; }
+        event System.Action OnWindupStart;
+        event System.Action OnAttackFire;
+        event System.Action OnDied;
+    }
+
     public enum AttackAnimStart
     {
         WindupStart,  // animasi attack mulai bersamaan dengan aba-aba (cocok kalau animasinya sudah termasuk gerak bersiap)
         AttackFire    // animasi attack mulai saat serangan keluar (peluru ditembak / area serang aktif)
     }
 
-    // Pasang di prefab musuh (satu objek dengan EnemyAI).
-    // Membaca kecepatan Rigidbody2D dan status EnemyAI tiap frame, lalu mengisi parameter Animator.
+    // Pasang di prefab musuh / boss (satu objek dengan EnemyAI atau BossAI).
+    // Membaca kecepatan Rigidbody2D dan status IEnemyAnimSource tiap frame, lalu mengisi parameter Animator.
     //
     // Dibuat untuk musuh yang hanya punya animasi: Jalan Kanan, Jalan Kiri, dan Attack.
     //   - Idle  = animasi jalan yang dibekukan (freezeWhenIdle)
@@ -23,7 +34,6 @@ namespace Cainos.PixelArtTopDown_Basic
     //   IsMoving  (Bool)    : jalan atau diam (kalau kamu punya animasi idle)
     //   Windup    (Trigger) : aba-aba (kalau kamu punya animasi aba-aba)
     //   Die       (Trigger) : mati (kalau kamu punya animasi mati)
-    [RequireComponent(typeof(EnemyAI))]
     public class EnemyAnimator : MonoBehaviour
     {
         [Header("Referensi (kosong = dicari otomatis)")]
@@ -56,6 +66,8 @@ namespace Cainos.PixelArtTopDown_Basic
         [Header("Mati")]
         [Tooltip("Kalau tidak ada animasi mati: sprite memudar selama Death Destroy Delay di EnemyAI.")]
         public bool fallbackDeathFade = true;
+        public Color hitFlashColor = new Color(0.45f, 0.95f, 1f, 1f);
+        public float hitFlashDuration = 0.08f;
 
         [Header("Nama parameter Animator")]
         public string moveBool = "IsMoving";
@@ -67,7 +79,7 @@ namespace Cainos.PixelArtTopDown_Basic
         private const int DirRight = 2;
         private const int DirLeft = 3;
 
-        private EnemyAI ai;
+        private IEnemyAnimSource ai;
         private Rigidbody2D rb;
         private Transform player;
         private readonly HashSet<string> parameters = new HashSet<string>();
@@ -77,11 +89,13 @@ namespace Cainos.PixelArtTopDown_Basic
         private float lastMoveTime = -10f;
         private float runUntil;           // animator dipaksa jalan sampai waktu ini (supaya transisi bisa terjadi)
         private float attackStartedTime = -10f;
+        private Vector3 baseScale = Vector3.one;
 
         private void Awake()
         {
-            ai = GetComponent<EnemyAI>();
+            ai = GetComponent<IEnemyAnimSource>();
             rb = GetComponent<Rigidbody2D>();
+            baseScale = transform.localScale;
             if (animator == null) animator = GetComponentInChildren<Animator>();
             if (spriteRenderer == null) spriteRenderer = GetComponentInChildren<SpriteRenderer>();
 
@@ -97,7 +111,8 @@ namespace Cainos.PixelArtTopDown_Basic
 
         private void OnEnable()
         {
-            if (ai == null) ai = GetComponent<EnemyAI>();
+            if (ai == null) ai = GetComponent<IEnemyAnimSource>();
+            if (ai == null) return;
             ai.OnWindupStart += HandleWindup;
             ai.OnAttackFire += HandleFire;
             ai.OnDied += HandleDied;
@@ -113,7 +128,7 @@ namespace Cainos.PixelArtTopDown_Basic
 
         private void Update()
         {
-            if (animator == null || ai.IsDead) return;
+            if (animator == null || ai == null || ai.IsDead) return;
 
             bool attackAnim = IsAttackAnimActive();
 
@@ -208,25 +223,48 @@ namespace Cainos.PixelArtTopDown_Basic
             {
                 animator.speed = 1f;
                 SetTrigger(dieTrigger);
+                if (spriteRenderer != null) StartCoroutine(HitFlashOnly());
             }
             else if (fallbackDeathFade && spriteRenderer != null)
             {
                 if (animator != null) animator.speed = 0f; // bekukan di pose terakhir
-                StartCoroutine(FadeOut(ai.deathDestroyDelay));
+                StartCoroutine(FadeOut(ai.DeathDestroyDelay));
             }
+        }
+
+        private IEnumerator HitFlashOnly()
+        {
+            Color original = spriteRenderer.color;
+            spriteRenderer.color = hitFlashColor;
+            yield return new WaitForSeconds(hitFlashDuration);
+            if (spriteRenderer != null) spriteRenderer.color = original;
         }
 
         private IEnumerator FadeOut(float duration)
         {
             if (duration <= 0f) yield break;
 
-            Color c = spriteRenderer.color;
+            Color startColor = spriteRenderer.color;
+            Vector3 popScale = baseScale * 1.2f;
+            Vector3 endScale = baseScale * 0.65f;
+
+            // Fase 1: kilatan hit-flash + scale pop
+            float flashTime = Mathf.Min(hitFlashDuration, duration * 0.4f);
+            spriteRenderer.color = hitFlashColor;
+            transform.localScale = popScale;
+            if (flashTime > 0f) yield return new WaitForSeconds(flashTime);
+
+            // Fase 2: menyusut sambil memudar
+            float fadeTime = Mathf.Max(0.01f, duration - flashTime);
             float t = 0f;
-            while (t < duration)
+            while (t < fadeTime)
             {
                 t += Time.deltaTime;
-                c.a = 1f - Mathf.Clamp01(t / duration);
+                float k = Mathf.Clamp01(t / fadeTime);
+                Color c = Color.Lerp(hitFlashColor, startColor, Mathf.Clamp01(k * 2f));
+                c.a = startColor.a * (1f - k);
                 spriteRenderer.color = c;
+                transform.localScale = Vector3.Lerp(popScale, endScale, k);
                 yield return null;
             }
         }

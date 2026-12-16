@@ -42,6 +42,7 @@ namespace Cainos.PixelArtTopDown_Basic
         // Tombol yang TERAKHIR ditekan menang kalau dua tombol berlawanan tertahan bersamaan
         private int lastHorizontal = 1;   // -1 kiri, 1 kanan
         private int lastVertical = 1;     // -1 bawah, 1 atas
+        private Vector2 moveInput;
 
         private void Awake()
         {
@@ -65,9 +66,17 @@ namespace Cainos.PixelArtTopDown_Basic
 
         private void Update()
         {
+            if (PauseManager.IsInputBlocked)
+            {
+                moveInput = Vector2.zero;
+                HandleFootstepSound(false);
+                return;
+            }
+
             // Saat dash, jangan proses input gerak
             if (movementLocked)
             {
+                moveInput = Vector2.zero;
                 HandleFootstepSound(false);
                 return;
             }
@@ -107,11 +116,10 @@ namespace Cainos.PixelArtTopDown_Basic
             }
 
             dir.Normalize();
+            moveInput = dir;
             bool isMoving = dir.magnitude > 0;
 
             HandleFootstepSound(isMoving);
-
-            rb.velocity = speed * dir;
 
             if (debugAnimation && facingDirection != lastDirLogged)
             {
@@ -124,6 +132,12 @@ namespace Cainos.PixelArtTopDown_Basic
                 animator.SetInteger("Direction", facingDirection);
                 animator.SetBool("IsRunning", isMoving);
             }
+        }
+
+        private void FixedUpdate()
+        {
+            if (movementLocked || rb == null) return;
+            rb.velocity = speed * moveInput;
         }
 
         // Langkah kaki: satu langkah per footstepInterval selama berjalan, berhenti total saat diam.

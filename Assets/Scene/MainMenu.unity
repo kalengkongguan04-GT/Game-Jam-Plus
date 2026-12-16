@@ -167,7 +167,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   menuMusic: {fileID: 8300000, guid: 4ee2143ead9c66a4d8c8c422f23da6c3, type: 3}
-  musicVolume: 0.6
+  musicVolume: 0.7
+  stopMusicOnSceneChange: 1
+  fadeOutTime: 0.8
   clickSound: {fileID: 8300000, guid: b97e301e7c674ba44860ac70fc0c9be2, type: 3}
   hoverSound: {fileID: 8300000, guid: e37f2ddbd31e6444db5fea6f305fdca4, type: 3}
   panelSound: {fileID: 8300000, guid: 32e603f0b8288a549944ffe9f51f2397, type: 3}
@@ -868,7 +870,10 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Credit scenes
+  m_text: "Abiyyu \u2013 Project Manager & Game Designer\r\n\nAnisyah \u2013 2D &
+    Concept Artist\r\n\nWillie \u2013 UI/UX Designer & Environment Artist\r\n\nYasser
+    \u2013 Level Designer & Sound Designer\r\n\nRomi \u2013 Main Programmer\n\nKirana
+    \u2013 UI/UX Programmer"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -895,15 +900,15 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 36
-  m_fontSizeBase: 36
+  m_fontSize: 42
+  m_fontSizeBase: 42
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
-  m_fontStyle: 0
+  m_fontStyle: 1
   m_HorizontalAlignment: 2
-  m_VerticalAlignment: 256
+  m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_wordSpacing: 0

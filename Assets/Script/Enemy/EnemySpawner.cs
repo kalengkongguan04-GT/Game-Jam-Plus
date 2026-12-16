@@ -67,6 +67,7 @@ namespace Cainos.PixelArtTopDown_Basic
         private readonly List<GameObject> spawned = new List<GameObject>();
         private bool hasSpawned;
         private bool spawnFinished; // semua musuh sudah selesai di-spawn
+        private int spawnedTotal;
 
         // Jumlah musuh yang masih hidup dari spawner ini
         public int AliveCount
@@ -77,6 +78,14 @@ namespace Cainos.PixelArtTopDown_Basic
                 return spawned.Count;
             }
         }
+
+        // Total musuh tersisa di spawner ini (yang belum di-spawn + yang masih hidup)
+        public int RemainingCount => hasSpawned
+            ? (spawnFinished ? AliveCount : Mathf.Max(0, enemyCount - spawnedTotal) + AliveCount)
+            : enemyCount;
+
+        public int TotalCount => enemyCount;
+        public bool ContainsPoint(Vector2 worldPos) => area != null && area.OverlapPoint(worldPos);
 
         private void OnEnable()  { All.Add(this); }
         private void OnDisable() { All.Remove(this); }
@@ -168,6 +177,7 @@ namespace Cainos.PixelArtTopDown_Basic
 
             hasSpawned = false;
             spawnFinished = false;
+            spawnedTotal = 0;
 
             if (player == null)
             {
@@ -271,7 +281,7 @@ namespace Cainos.PixelArtTopDown_Basic
             if (staggered && initialDelay > 0f)
                 yield return new WaitForSeconds(initialDelay);
 
-            int spawnedTotal = 0;
+            spawnedTotal = 0;
             int consecutiveFails = 0;
 
             while (spawnedTotal < enemyCount)

@@ -56,6 +56,7 @@ namespace Cainos.PixelArtTopDown_Basic
         }
 
         public void RefillFull() => Set(maxEnergy); // panggil saat respawn di checkpoint
+        public void Restore(float amount) { if (amount > 0f) Set(Current + amount); }
 
         private void Set(float value)
         {

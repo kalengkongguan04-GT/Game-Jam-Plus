@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Events;
 
 namespace Cainos.PixelArtTopDown_Basic
 {
@@ -7,11 +8,26 @@ namespace Cainos.PixelArtTopDown_Basic
     public class ShieldBlocker : MonoBehaviour
     {
         public string projectileTag = "EnemyProjectile";
+        public UnityEvent onProjectileBlocked;
+
+        private PlayerSkills skills;
+
+        private void Awake()
+        {
+            skills = GetComponentInParent<PlayerSkills>();
+        }
 
         private void OnTriggerEnter2D(Collider2D other)
         {
             if (!other.CompareTag(projectileTag)) return;
-            Destroy(other.gameObject); // nanti bisa diganti efek pantul/partikel
+
+            if (skills != null)
+            {
+                Vector2 hitPos = other.ClosestPoint(transform.position);
+                skills.NotifyShieldBlocked(hitPos);
+            }
+            onProjectileBlocked?.Invoke();
+            Destroy(other.gameObject);
         }
     }
 }
