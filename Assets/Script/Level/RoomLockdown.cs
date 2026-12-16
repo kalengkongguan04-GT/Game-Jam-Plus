@@ -16,6 +16,12 @@ namespace Cainos.PixelArtTopDown_Basic
         [Header("Ruangan")]
         [Tooltip("Spawner di ruangan ini. Gerbang terkunci selama salah satunya belum selesai (belum bersih).")]
         public List<EnemySpawner> spawners = new List<EnemySpawner>();
+        [Tooltip("Musuh manual yang ditaruh langsung di ruangan ini (tanpa spawner).")]
+        public List<EnemyAI> manualEnemies = new List<EnemyAI>();
+        [Tooltip("Boss yang ada di ruangan ini (opsional).")]
+        public List<BossAI> bosses = new List<BossAI>();
+        [Tooltip("true = otomatis mendeteksi musuh/boss manual yang berada di dalam area ruangan saat Start.")]
+        public bool autoDetectManualEnemies = true;
 
         [Header("Gerbang")]
         [Tooltip("Objek penutup pintu masuk (sprite + collider SOLID). Dinyalakan saat terkunci, dimatikan saat terbuka.")]
@@ -34,11 +40,43 @@ namespace Cainos.PixelArtTopDown_Basic
         private Transform player;
         private PlayerDeath death;
         private bool wasDead;
+        private int initialManualTotal;
 
         private void OnEnable() => All.Add(this);
         private void OnDisable() => All.Remove(this);
 
         public bool ContainsPoint(Vector2 worldPos) => area != null && area.OverlapPoint(worldPos);
+
+        public void GetEnemyCounts(out int remaining, out int total)
+        {
+            remaining = 0;
+            total = 0;
+
+            for (int i = 0; i < spawners.Count; i++)
+            {
+                var s = spawners[i];
+                if (s == null) continue;
+                remaining += s.RemainingCount;
+                total += s.TotalCount;
+            }
+
+            int manualAlive = 0;
+            for (int i = 0; i < manualEnemies.Count; i++)
+                if (manualEnemies[i] != null && !manualEnemies[i].IsDead) manualAlive++;
+
+            int bossAlive = 0;
+            for (int i = 0; i < bosses.Count; i++)
+                if (bosses[i] != null && !bosses[i].IsDead) bossAlive++;
+
+            remaining += manualAlive + bossAlive;
+            total += Mathf.Max(initialManualTotal, manualAlive + bossAlive);
+        }
+
+        public bool HasAnyRemainingEnemies()
+        {
+            GetEnemyCounts(out int remaining, out _);
+            return remaining > 0;
+        }
 
         private void Awake()
         {
@@ -54,6 +92,34 @@ namespace Cainos.PixelArtTopDown_Basic
             if (area.bounds.size.x < entryMargin * 2f || area.bounds.size.y < entryMargin * 2f)
                 Debug.LogWarning("[RoomLockdown] Area lebih kecil dari Entry Margin x 2. Perbesar Size area sampai menutupi seluruh ruangan, " +
                                  "atau kecilkan Entry Margin.", this);
+        }
+
+        private void Start()
+        {
+            if (autoDetectManualEnemies && area != null)
+            {
+                for (int i = 0; i < EnemyAI.All.Count; i++)
+                {
+                    var e = EnemyAI.All[i];
+                    if (e == null || e.spawnedBySpawner || manualEnemies.Contains(e)) continue;
+                    if (area.OverlapPoint(e.transform.position))
+                        manualEnemies.Add(e);
+                }
+
+                for (int i = 0; i < BossAI.All.Count; i++)
+                {
+                    var b = BossAI.All[i];
+                    if (b == null || bosses.Contains(b)) continue;
+                    if (area.OverlapPoint(b.transform.position))
+                        bosses.Add(b);
+                }
+            }
+
+            initialManualTotal = 0;
+            for (int i = 0; i < manualEnemies.Count; i++)
+                if (manualEnemies[i] != null) initialManualTotal++;
+            for (int i = 0; i < bosses.Count; i++)
+                if (bosses[i] != null) initialManualTotal++;
         }
 
         private void Update()
@@ -92,13 +158,8 @@ namespace Cainos.PixelArtTopDown_Basic
             }
         }
 
-        // Ruangan "aktif" = ada spawner yang belum selesai (belum bersih)
-        private bool RoomActive()
-        {
-            foreach (var s in spawners)
-                if (s != null && !s.IsCleared) return true;
-            return false;
-        }
+        // Ruangan "aktif" = ada spawner atau musuh manual/boss yang belum selesai
+        private bool RoomActive() => HasAnyRemainingEnemies();
 
         // Area dalam: area ruangan dikurangi entryMargin di tiap sisi
         private bool InsideInner()

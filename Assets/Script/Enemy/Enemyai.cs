@@ -74,6 +74,7 @@ namespace Cainos.PixelArtTopDown_Basic
         public bool IsAttacking => isAttacking;
         public bool IsDead { get; private set; }
         public float DeathDestroyDelay => deathDestroyDelay;
+        [HideInInspector] public bool spawnedBySpawner;
 
         // Event untuk animasi / SFX
         public event System.Action OnWindupStart;   // aba-aba serangan mulai

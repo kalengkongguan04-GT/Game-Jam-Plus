@@ -1501,10 +1501,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 56a6979002b13484596cfb49bf02d39f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  panelOffset: {x: -32, y: -24}
-  panelSize: {x: 185, y: 44}
+  panelOffset: {x: 0, y: -22}
+  panelSize: {x: 180, y: 42}
   panelBgColor: {r: 0.08, g: 0.1, b: 0.14, a: 0.86}
   fadeSpeed: 8
+  countSceneEnemiesWhenNoRoom: 1
   exitArrowDuration: 5
   arrowDistance: 1.75
   arrowBobAmplitude: 0.14

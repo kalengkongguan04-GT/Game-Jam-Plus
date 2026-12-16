@@ -1,19 +1,21 @@
-using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace Cainos.PixelArtTopDown_Basic
 {
-    // HUD sederhana di pojok kanan atas yang hanya muncul saat player masuk ruangan bermusuh.
+    // HUD Enemy Count sederhana di bagian atas-tengah layar.
+    // Hanya muncul saat player berada di ruangan bermusuh (mendukung EnemySpawner maupun musuh manual/Boss).
     // Setelah ruangan bersih, memunculkan panah kecil melayang menuju pintu keluar / area berikutnya.
     public class RoomObjectiveHUD : MonoBehaviour
     {
-        [Header("UI Pojok Kanan Atas")]
-        [SerializeField] private Vector2 panelOffset = new Vector2(-32f, -24f);
-        [SerializeField] private Vector2 panelSize = new Vector2(185f, 44f);
+        [Header("UI Enemy Count (Atas-Tengah)")]
+        [SerializeField] private Vector2 panelOffset = new Vector2(0f, -22f);
+        [SerializeField] private Vector2 panelSize = new Vector2(180f, 42f);
         [SerializeField] private Color panelBgColor = new Color(0.06f, 0.08f, 0.11f, 0.72f);
         [SerializeField] private float fadeSpeed = 8f;
+        [Tooltip("Jika scene tidak memakai RoomLockdown/EnemySpawner sama sekali, hitung semua musuh & boss aktif di scene.")]
+        [SerializeField] private bool countSceneEnemiesWhenNoRoom = true;
 
         [Header("Panah Keluar (Melayang)")]
         [SerializeField] private float exitArrowDuration = 5f;
@@ -34,9 +36,10 @@ namespace Cainos.PixelArtTopDown_Basic
         private SpriteRenderer floatingArrowRenderer;
         private Sprite cachedArrowSprite;
 
-        private readonly List<EnemySpawner> activeSpawners = new List<EnemySpawner>();
-        private readonly HashSet<EnemySpawner> spawnerSet = new HashSet<EnemySpawner>();
         private RoomLockdown activeLockdown;
+        private EnemySpawner activeSpawner;
+        private bool trackingSceneFallback;
+        private int sceneInitialTotal;
 
         private bool showingExitArrow;
         private float exitArrowTimer;
@@ -97,44 +100,93 @@ namespace Cainos.PixelArtTopDown_Basic
 
         private void UpdateRoomState()
         {
-            if (TryFindUnclearedRoomAtPlayer(out RoomLockdown foundLockdown, out EnemySpawner foundSpawner))
-            {
-                if (showingExitArrow || !IsSameRoom(foundLockdown, foundSpawner))
-                    EnterRoom(foundLockdown, foundSpawner);
-            }
+            bool hasRoomsInScene = RoomLockdown.All.Count > 0 || EnemySpawner.All.Count > 0;
 
-            if (activeSpawners.Count == 0)
+            if (hasRoomsInScene)
             {
-                targetAlpha = 0f;
-                return;
-            }
-
-            GetCounts(out int remaining, out int total);
-
-            if (remaining > 0)
-            {
-                if (activeLockdown == null || !activeLockdown.IsLocked)
+                trackingSceneFallback = false;
+                if (TryFindUnclearedRoomAtPlayer(out RoomLockdown foundLockdown, out EnemySpawner foundSpawner))
                 {
-                    if (!IsPlayerInsideCurrentRoom())
-                    {
-                        ResetRoomOnly();
-                        targetAlpha = 0f;
-                        return;
-                    }
+                    if (showingExitArrow || !IsSameRoom(foundLockdown, foundSpawner))
+                        EnterRoom(foundLockdown, foundSpawner);
                 }
 
-                showingExitArrow = false;
-                targetAlpha = 1f;
-                counterText.text = $"Musuh: {remaining} / {Mathf.Max(1, total)}";
+                if (activeLockdown == null && activeSpawner == null)
+                {
+                    targetAlpha = 0f;
+                    return;
+                }
+
+                GetCurrentCounts(out int remaining, out int total);
+                if (remaining > 0)
+                {
+                    if (activeLockdown == null || !activeLockdown.IsLocked)
+                    {
+                        if (!IsPlayerInsideCurrentRoom())
+                        {
+                            ResetRoomOnly();
+                            targetAlpha = 0f;
+                            return;
+                        }
+                    }
+
+                    showingExitArrow = false;
+                    targetAlpha = 1f;
+                    counterText.text = $"Musuh: {remaining} / {Mathf.Max(1, total)}";
+                }
+                else
+                {
+                    ResetRoomOnly();
+                    targetAlpha = 0f;
+                    showingExitArrow = true;
+                    exitArrowTimer = exitArrowDuration;
+                }
+            }
+            else if (countSceneEnemiesWhenNoRoom)
+            {
+                int alive = CountAllSceneEnemies();
+                if (alive > 0)
+                {
+                    if (!trackingSceneFallback)
+                    {
+                        trackingSceneFallback = true;
+                        sceneInitialTotal = alive;
+                    }
+                    else if (alive > sceneInitialTotal)
+                    {
+                        sceneInitialTotal = alive;
+                    }
+
+                    showingExitArrow = false;
+                    targetAlpha = 1f;
+                    counterText.text = $"Musuh: {alive} / {Mathf.Max(1, sceneInitialTotal)}";
+                }
+                else
+                {
+                    if (trackingSceneFallback)
+                    {
+                        trackingSceneFallback = false;
+                        sceneInitialTotal = 0;
+                        showingExitArrow = true;
+                        exitArrowTimer = exitArrowDuration;
+                    }
+                    targetAlpha = 0f;
+                }
             }
             else
             {
-                // Ruangan baru bersih: sembunyikan kotak counter, munculkan panah kecil melayang ke pintu keluar
-                ResetRoomOnly();
                 targetAlpha = 0f;
-                showingExitArrow = true;
-                exitArrowTimer = exitArrowDuration;
             }
+        }
+
+        private static int CountAllSceneEnemies()
+        {
+            int count = 0;
+            for (int i = 0; i < EnemyAI.All.Count; i++)
+                if (EnemyAI.All[i] != null && !EnemyAI.All[i].IsDead) count++;
+            for (int i = 0; i < BossAI.All.Count; i++)
+                if (BossAI.All[i] != null && !BossAI.All[i].IsDead) count++;
+            return count;
         }
 
         private void UpdateFloatingArrow()
@@ -157,7 +209,7 @@ namespace Cainos.PixelArtTopDown_Basic
             }
 
             Vector2 toTarget = (Vector2)target.position - (Vector2)player.position;
-            if (toTarget.sqrMagnitude < 2.25f) // sudah dekat dengan tujuan
+            if (toTarget.sqrMagnitude < 2.25f)
             {
                 showingExitArrow = false;
                 floatingArrowGo.SetActive(false);
@@ -179,7 +231,6 @@ namespace Cainos.PixelArtTopDown_Basic
                 floatingArrowRenderer.sortingOrder = playerSprite.sortingOrder + 5;
             }
 
-            // Memudar pelan di 0.8 detik terakhir
             Color c = arrowColor;
             if (exitArrowTimer < 0.8f) c.a *= Mathf.Clamp01(exitArrowTimer / 0.8f);
             floatingArrowRenderer.color = c;
@@ -197,7 +248,7 @@ namespace Cainos.PixelArtTopDown_Basic
                 if (rl == null || !rl.isActiveAndEnabled) continue;
 
                 bool inside = rl.IsLocked || rl.ContainsPoint(pos);
-                if (!inside || !HasUnclearedSpawner(rl.spawners)) continue;
+                if (!inside || !rl.HasAnyRemainingEnemies()) continue;
 
                 foundLockdown = rl;
                 foundSpawner = null;
@@ -220,28 +271,17 @@ namespace Cainos.PixelArtTopDown_Basic
             return false;
         }
 
-        private static bool HasUnclearedSpawner(List<EnemySpawner> list)
-        {
-            if (list == null) return false;
-            for (int i = 0; i < list.Count; i++)
-                if (list[i] != null && !list[i].IsCleared) return true;
-            return false;
-        }
-
         private bool IsSameRoom(RoomLockdown rl, EnemySpawner sp)
         {
             if (rl != null) return activeLockdown == rl;
-            return activeLockdown == null && sp != null && spawnerSet.Contains(sp);
+            return activeLockdown == null && activeSpawner == sp;
         }
 
         private bool IsPlayerInsideCurrentRoom()
         {
             Vector2 pos = player.position;
-            if (activeLockdown != null && activeLockdown.ContainsPoint(pos)) return true;
-
-            for (int i = 0; i < activeSpawners.Count; i++)
-                if (activeSpawners[i] != null && activeSpawners[i].ContainsPoint(pos)) return true;
-
+            if (activeLockdown != null) return activeLockdown.ContainsPoint(pos);
+            if (activeSpawner != null) return activeSpawner.ContainsPoint(pos);
             return false;
         }
 
@@ -250,45 +290,39 @@ namespace Cainos.PixelArtTopDown_Basic
             ResetRoomOnly();
             showingExitArrow = false;
             activeLockdown = rl;
-
-            if (rl != null && rl.spawners != null)
-            {
-                for (int i = 0; i < rl.spawners.Count; i++)
-                {
-                    var s = rl.spawners[i];
-                    if (s != null && spawnerSet.Add(s))
-                        activeSpawners.Add(s);
-                }
-            }
-            else if (sp != null && spawnerSet.Add(sp))
-            {
-                activeSpawners.Add(sp);
-            }
+            activeSpawner = sp;
         }
 
-        private void GetCounts(out int remaining, out int total)
+        private void GetCurrentCounts(out int remaining, out int total)
         {
+            if (activeLockdown != null)
+            {
+                activeLockdown.GetEnemyCounts(out remaining, out total);
+                return;
+            }
+
+            if (activeSpawner != null)
+            {
+                remaining = activeSpawner.RemainingCount;
+                total = activeSpawner.TotalCount;
+                return;
+            }
+
             remaining = 0;
             total = 0;
-            for (int i = 0; i < activeSpawners.Count; i++)
-            {
-                var s = activeSpawners[i];
-                if (s == null) continue;
-                remaining += s.RemainingCount;
-                total += s.TotalCount;
-            }
         }
 
         private void ResetRoomOnly()
         {
             activeLockdown = null;
-            activeSpawners.Clear();
-            spawnerSet.Clear();
+            activeSpawner = null;
         }
 
         private void ResetAll()
         {
             ResetRoomOnly();
+            trackingSceneFallback = false;
+            sceneInitialTotal = 0;
             showingExitArrow = false;
             exitArrowTimer = 0f;
         }
@@ -319,8 +353,8 @@ namespace Cainos.PixelArtTopDown_Basic
                 if (d != null && !d.IsOpen && d.HasKey) return d.transform;
             }
 
-            // 3. Portal level berikutnya (jika semua ruangan sudah bersih) atau pintu keluar
-            if (!HasAnyUnclearedSpawner())
+            // 3. Portal level berikutnya (jika semua ruangan/musuh sudah bersih)
+            if (!HasAnyUnclearedEnemyInScene())
             {
                 if (LevelTransition.All.Count > 0 && LevelTransition.All[0] != null)
                     return LevelTransition.All[0].transform;
@@ -330,21 +364,26 @@ namespace Cainos.PixelArtTopDown_Basic
             }
 
             // 4. Ruangan berikutnya yang masih ada musuhnya
-            Transform nearestSpawner = null;
+            Transform nearestRoom = null;
             float bestDist = float.MaxValue;
             Vector2 pPos = player.position;
+
+            for (int i = 0; i < RoomLockdown.All.Count; i++)
+            {
+                var rl = RoomLockdown.All[i];
+                if (rl == null || !rl.HasAnyRemainingEnemies()) continue;
+                float d = ((Vector2)rl.transform.position - pPos).sqrMagnitude;
+                if (d < bestDist) { bestDist = d; nearestRoom = rl.transform; }
+            }
+
             for (int i = 0; i < EnemySpawner.All.Count; i++)
             {
                 var s = EnemySpawner.All[i];
                 if (s == null || s.IsCleared) continue;
                 float d = ((Vector2)s.transform.position - pPos).sqrMagnitude;
-                if (d < bestDist)
-                {
-                    bestDist = d;
-                    nearestSpawner = s.transform;
-                }
+                if (d < bestDist) { bestDist = d; nearestRoom = s.transform; }
             }
-            if (nearestSpawner != null) return nearestSpawner;
+            if (nearestRoom != null) return nearestRoom;
 
             if (LevelTransition.All.Count > 0 && LevelTransition.All[0] != null)
                 return LevelTransition.All[0].transform;
@@ -374,14 +413,16 @@ namespace Cainos.PixelArtTopDown_Basic
             return best;
         }
 
-        private static bool HasAnyUnclearedSpawner()
+        private static bool HasAnyUnclearedEnemyInScene()
         {
+            for (int i = 0; i < RoomLockdown.All.Count; i++)
+                if (RoomLockdown.All[i] != null && RoomLockdown.All[i].HasAnyRemainingEnemies()) return true;
             for (int i = 0; i < EnemySpawner.All.Count; i++)
                 if (EnemySpawner.All[i] != null && !EnemySpawner.All[i].IsCleared) return true;
-            return false;
+            return CountAllSceneEnemies() > 0;
         }
 
-        // ---------- UI Sederhana di Pojok Kanan Atas ----------
+        // ---------- UI Sederhana di Atas-Tengah ----------
         private void BuildUI()
         {
             Canvas parentCanvas = GetComponentInParent<Canvas>();
@@ -408,9 +449,9 @@ namespace Cainos.PixelArtTopDown_Basic
             var panelGo = new GameObject("RoomObjectivePanel");
             panelGo.transform.SetParent(uiParent, false);
             var panelRect = panelGo.AddComponent<RectTransform>();
-            panelRect.anchorMin = new Vector2(1f, 1f);
-            panelRect.anchorMax = new Vector2(1f, 1f);
-            panelRect.pivot = new Vector2(1f, 1f);
+            panelRect.anchorMin = new Vector2(0.5f, 1f);
+            panelRect.anchorMax = new Vector2(0.5f, 1f);
+            panelRect.pivot = new Vector2(0.5f, 1f);
             panelRect.anchoredPosition = panelOffset;
             panelRect.sizeDelta = panelSize;
 

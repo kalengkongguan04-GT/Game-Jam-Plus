@@ -296,7 +296,10 @@ namespace Cainos.PixelArtTopDown_Basic
                 if (TryFindSpawnPoint(out Vector2 pos))
                 {
                     GameObject prefab = plan != null ? plan[spawnedTotal] : PickWeighted(entries);
-                    spawned.Add(Instantiate(prefab, pos, Quaternion.identity));
+                    GameObject instance = Instantiate(prefab, pos, Quaternion.identity);
+                    var ai = instance.GetComponent<EnemyAI>();
+                    if (ai != null) ai.spawnedBySpawner = true;
+                    spawned.Add(instance);
                     spawnedTotal++;
                     consecutiveFails = 0;
 
