@@ -350,6 +350,11 @@ PrefabInstance:
       propertyPath: godMode
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2167961399502113518, guid: 9f8f35418d5db7c47b497e70724ada95,
+        type: 3}
+      propertyPath: useHealthSystem
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 2515297337423553842, guid: 9f8f35418d5db7c47b497e70724ada95,
         type: 3}
       propertyPath: infinite
@@ -23713,6 +23718,21 @@ PrefabInstance:
         type: 3}
       propertyPath: m_IsActive
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3357741551175791242, guid: 01e4f40fbe840c649bd4777e0f8018b1,
+        type: 3}
+      propertyPath: showTimer
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3357741551175791242, guid: 01e4f40fbe840c649bd4777e0f8018b1,
+        type: 3}
+      propertyPath: timerMode
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3357741551175791242, guid: 01e4f40fbe840c649bd4777e0f8018b1,
+        type: 3}
+      propertyPath: countdownSeconds
+      value: 10
       objectReference: {fileID: 0}
     - target: {fileID: 3589288953409113315, guid: 01e4f40fbe840c649bd4777e0f8018b1,
         type: 3}

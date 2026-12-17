@@ -230,6 +230,31 @@ PrefabInstance:
       propertyPath: energy
       value: 
       objectReference: {fileID: 1593016415}
+    - target: {fileID: 3357741551175791242, guid: 01e4f40fbe840c649bd4777e0f8018b1,
+        type: 3}
+      propertyPath: showTimer
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3357741551175791242, guid: 01e4f40fbe840c649bd4777e0f8018b1,
+        type: 3}
+      propertyPath: timerMode
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3357741551175791242, guid: 01e4f40fbe840c649bd4777e0f8018b1,
+        type: 3}
+      propertyPath: countdownSeconds
+      value: 30
+      objectReference: {fileID: 0}
+    - target: {fileID: 3357741551175791242, guid: 01e4f40fbe840c649bd4777e0f8018b1,
+        type: 3}
+      propertyPath: killPlayerOnTimeout
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3357741551175791242, guid: 01e4f40fbe840c649bd4777e0f8018b1,
+        type: 3}
+      propertyPath: showLiveScoreInStopwatch
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3589288953409113315, guid: 01e4f40fbe840c649bd4777e0f8018b1,
         type: 3}
       propertyPath: m_Pivot.x

@@ -1,13 +1,33 @@
+using System;
 using System.Collections;
+using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.UI;
 
 namespace Cainos.PixelArtTopDown_Basic
 {
-    // Mati satu hit, lalu respawn di checkpoint terakhir.
+    // Sistem nyawa & kematian player:
+    // - useHealthSystem = false : mati 1 hit (tanpa HP Bar).
+    // - useHealthSystem = true  : memakai sistem HP + otomatis menampilkan HP Bar di HUD.
     [RequireComponent(typeof(Rigidbody2D))]
     public class PlayerDeath : MonoBehaviour
     {
+        [Header("Sistem HP (Toggle)")]
+        [Tooltip("Centang = pakai sistem HP & tampilkan HP Bar. Kosongkan = mati 1 hit.")]
+        public bool useHealthSystem = false;
+        [Min(1)] public int maxHp = 3;
+        [Tooltip("Kebal sementara (detik) setelah terkena hit saat HP masih tersisa.")]
+        public float hitInvincibilityDuration = 1.0f;
+        public Color damageFlashColor = new Color(1f, 0.35f, 0.35f, 1f);
+
+        [Header("Tampilan HP Bar (Saat Sistem HP Aktif)")]
+        public Vector2 hpBarOffset = new Vector2(165f, -124f);
+        public Vector2 hpBarSize = new Vector2(260f, 26f);
+        public Color hpBarColor = new Color(0.92f, 0.24f, 0.28f, 1f);
+        public Color hpTrailColor = new Color(1f, 0.72f, 0.4f, 0.9f);
+
+        [Header("Respawn")]
         public float respawnDelay = 0.6f;
         public bool invincibleWhileDashing = true;   // i-frame saat dash
         public bool godMode = false;                 // cheat/testing: tidak bisa mati sama sekali
@@ -15,14 +35,19 @@ namespace Cainos.PixelArtTopDown_Basic
         public string projectileTag = "EnemyProjectile";
         public DeathScreen deathScreen;              // opsional: layar fade + tulisan DEAD (dicari otomatis kalau kosong)
 
-        [Header("Game Feel & Efek Mati")]
+        [Header("Game Feel & Efek")]
         public bool enableDeathEffects = true;
         [Range(0f, 0.5f)] public float deathShakeIntensity = 0.22f;
         public Color deathBurstColor = new Color(1f, 0.3f, 0.3f, 1f);
         public GameObject deathEffectPrefab;
+        public UnityEvent onPlayerDamaged;
         public UnityEvent onPlayerDeath;
 
+        public int CurrentHp { get; private set; }
+        public int MaxHp => Mathf.Max(1, maxHp);
         public bool IsDead { get; private set; }
+
+        public event Action<int, int> OnHealthChanged;
 
         private Vector3 respawnPoint;
         private float graceUntil;
@@ -31,6 +56,18 @@ namespace Cainos.PixelArtTopDown_Basic
         private PlayerSkills skills;
         private TopDownCharacterController controller;
         private SpriteRenderer bodySprite;
+        private Color baseSpriteColor = Color.white;
+        private Coroutine hitFlashRoutine;
+
+        // HP Bar UI
+        private GameObject hpCanvasGo;
+        private CanvasGroup hpGroup;
+        private Image hpFillImage;
+        private Image hpTrailImage;
+        private TMP_Text hpLabelText;
+        private float targetHpFill = 1f;
+        private bool wasUsingHealthSystem;
+        private static Sprite cachedSolidSprite;
 
         private void Awake()
         {
@@ -39,11 +76,55 @@ namespace Cainos.PixelArtTopDown_Basic
             skills = GetComponent<PlayerSkills>();
             controller = GetComponent<TopDownCharacterController>();
             bodySprite = GetComponent<SpriteRenderer>();
+            if (bodySprite != null) baseSpriteColor = bodySprite.color;
+
             respawnPoint = transform.position; // posisi awal = checkpoint pertama
             if (deathScreen == null) deathScreen = FindObjectOfType<DeathScreen>(true);
+
+            CurrentHp = MaxHp;
+            wasUsingHealthSystem = useHealthSystem;
+            BuildHealthBarUI();
+            SyncHealthBarState(true);
+        }
+
+        private void Start()
+        {
+            OnHealthChanged?.Invoke(CurrentHp, MaxHp);
+            SyncHealthBarState(true);
+        }
+
+        private void Update()
+        {
+            if (useHealthSystem != wasUsingHealthSystem)
+            {
+                wasUsingHealthSystem = useHealthSystem;
+                if (useHealthSystem && CurrentHp <= 0) CurrentHp = MaxHp;
+                OnHealthChanged?.Invoke(CurrentHp, MaxHp);
+            }
+
+            SyncHealthBarState(false);
+        }
+
+        private void OnDestroy()
+        {
+            if (hpCanvasGo != null) Destroy(hpCanvasGo);
         }
 
         public void SetCheckpoint(Vector3 position) => respawnPoint = position;
+
+        public void AddMaxHp(int amount, bool healFull = true)
+        {
+            if (amount <= 0) return;
+            maxHp = MaxHp + amount;
+            CurrentHp = healFull ? MaxHp : Mathf.Min(MaxHp, CurrentHp + amount);
+            OnHealthChanged?.Invoke(CurrentHp, MaxHp);
+        }
+
+        public void HealFull()
+        {
+            CurrentHp = MaxHp;
+            OnHealthChanged?.Invoke(CurrentHp, MaxHp);
+        }
 
         // Dipanggil peluru/musuh. Kembalikan true kalau player benar-benar kena.
         // dashCanDodge / shieldCanBlock: apakah dash/shield boleh menyelamatkan player dari serangan ini.
@@ -72,19 +153,73 @@ namespace Cainos.PixelArtTopDown_Basic
                 }
             }
 
+            if (useHealthSystem)
+            {
+                CurrentHp = Mathf.Max(0, CurrentHp - 1);
+                OnHealthChanged?.Invoke(CurrentHp, MaxHp);
+
+                if (CurrentHp > 0)
+                {
+                    graceUntil = Time.time + Mathf.Max(0.1f, hitInvincibilityDuration);
+                    PlayDamageFeedback();
+                    onPlayerDamaged?.Invoke();
+                    return true;
+                }
+            }
+
             Die();
             return true;
+        }
+
+        private void PlayDamageFeedback()
+        {
+            if (enableDeathEffects)
+            {
+                CombatFeedback.ShakeCamera(Mathf.Min(0.14f, deathShakeIntensity), 0.16f);
+                int layerId = bodySprite != null ? bodySprite.sortingLayerID : 0;
+                int order = bodySprite != null ? bodySprite.sortingOrder + 2 : 5;
+                CombatFeedback.SpawnBurst(transform.position, deathBurstColor, layerId, order, 8, 4.2f, 0.22f, 0.14f);
+            }
+
+            if (bodySprite != null && gameObject.activeInHierarchy)
+            {
+                if (hitFlashRoutine != null) StopCoroutine(hitFlashRoutine);
+                hitFlashRoutine = StartCoroutine(HitBlinkRoutine());
+            }
+        }
+
+        private IEnumerator HitBlinkRoutine()
+        {
+            float duration = Mathf.Max(0.15f, hitInvincibilityDuration);
+            float t = 0f;
+            while (t < duration && !IsDead)
+            {
+                t += Time.deltaTime;
+                float blink = Mathf.Sin(t * 28f);
+                bodySprite.color = blink > 0f ? damageFlashColor : new Color(baseSpriteColor.r, baseSpriteColor.g, baseSpriteColor.b, 0.45f);
+                yield return null;
+            }
+
+            if (bodySprite != null) bodySprite.color = baseSpriteColor;
+            hitFlashRoutine = null;
         }
 
         public void Die()
         {
             if (IsDead || godMode) return;
+            if (useHealthSystem)
+            {
+                CurrentHp = 0;
+                OnHealthChanged?.Invoke(CurrentHp, MaxHp);
+            }
             StartCoroutine(DieRoutine());
         }
 
         private IEnumerator DieRoutine()
         {
             IsDead = true;
+            if (hitFlashRoutine != null) { StopCoroutine(hitFlashRoutine); hitFlashRoutine = null; }
+            if (bodySprite != null) bodySprite.color = baseSpriteColor;
 
             // Matikan kontrol
             if (skills != null) { skills.ResetState(); skills.enabled = false; }
@@ -112,11 +247,16 @@ namespace Cainos.PixelArtTopDown_Basic
                 Destroy(p);
             BossShockwave.CleanupAll();
 
-            // Pindah ke checkpoint, isi ulang energi
+            // Pindah ke checkpoint, isi ulang energi & HP
             transform.position = respawnPoint;
             rb.velocity = Vector2.zero;
-            if (bodySprite != null) bodySprite.enabled = true;
+            if (bodySprite != null)
+            {
+                bodySprite.color = baseSpriteColor;
+                bodySprite.enabled = true;
+            }
             if (energy != null) energy.RefillFull();
+            if (useHealthSystem) HealFull();
 
             // Ulang ruangan yang belum bersih saat checkpoint terakhir (musuh muncul lagi dari awal)
             EnemySpawner.ResetAllUncommitted();
@@ -132,7 +272,118 @@ namespace Cainos.PixelArtTopDown_Basic
 
         private void OnDisable()
         {
-            if (bodySprite != null) bodySprite.enabled = true;
+            if (bodySprite != null)
+            {
+                bodySprite.color = baseSpriteColor;
+                bodySprite.enabled = true;
+            }
+        }
+
+        // ---------- HP Bar UI (Terintegrasi dengan Toggle useHealthSystem) ----------
+        private void BuildHealthBarUI()
+        {
+            hpCanvasGo = new GameObject("PlayerHealthCanvas");
+            var canvas = hpCanvasGo.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 50;
+
+            var scaler = hpCanvasGo.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.matchWidthOrHeight = 0.5f;
+
+            var barRoot = new GameObject("PlayerHealthBar");
+            barRoot.transform.SetParent(hpCanvasGo.transform, false);
+            var rect = barRoot.AddComponent<RectTransform>();
+            rect.anchorMin = new Vector2(0f, 1f);
+            rect.anchorMax = new Vector2(0f, 1f);
+            rect.pivot = new Vector2(0f, 1f);
+            rect.anchoredPosition = hpBarOffset;
+            rect.sizeDelta = hpBarSize;
+
+            var bg = barRoot.AddComponent<Image>();
+            bg.color = new Color(0.06f, 0.08f, 0.11f, 0.85f);
+            bg.raycastTarget = false;
+
+            hpGroup = barRoot.AddComponent<CanvasGroup>();
+            hpGroup.alpha = 0f;
+            hpGroup.blocksRaycasts = false;
+            hpGroup.interactable = false;
+
+            hpTrailImage = CreateBarImage("Trail", rect, hpTrailColor);
+            hpFillImage = CreateBarImage("Fill", rect, hpBarColor);
+
+            var txtGo = new GameObject("Label");
+            txtGo.transform.SetParent(rect, false);
+            hpLabelText = txtGo.AddComponent<TextMeshProUGUI>();
+            hpLabelText.fontSize = 16f;
+            hpLabelText.fontStyle = FontStyles.Bold;
+            hpLabelText.color = Color.white;
+            hpLabelText.alignment = TextAlignmentOptions.Center;
+            hpLabelText.raycastTarget = false;
+
+            var tr = hpLabelText.rectTransform;
+            tr.anchorMin = Vector2.zero;
+            tr.anchorMax = Vector2.one;
+            tr.offsetMin = Vector2.zero;
+            tr.offsetMax = Vector2.zero;
+        }
+
+        private void SyncHealthBarState(bool instant)
+        {
+            if (hpGroup == null) return;
+
+            bool visible = useHealthSystem && !IsDead && !PauseManager.IsPaused;
+            float targetAlpha = visible ? 1f : 0f;
+            targetHpFill = Mathf.Clamp01((float)CurrentHp / MaxHp);
+
+            if (hpLabelText != null)
+                hpLabelText.text = $"HP  {CurrentHp} / {MaxHp}";
+
+            if (instant)
+            {
+                hpGroup.alpha = targetAlpha;
+                if (hpFillImage != null) hpFillImage.fillAmount = targetHpFill;
+                if (hpTrailImage != null) hpTrailImage.fillAmount = targetHpFill;
+                return;
+            }
+
+            hpGroup.alpha = Mathf.MoveTowards(hpGroup.alpha, targetAlpha, 10f * Time.unscaledDeltaTime);
+            if (hpFillImage != null)
+                hpFillImage.fillAmount = Mathf.Lerp(hpFillImage.fillAmount, targetHpFill, 14f * Time.unscaledDeltaTime);
+            if (hpTrailImage != null)
+                hpTrailImage.fillAmount = Mathf.MoveTowards(hpTrailImage.fillAmount, targetHpFill, 0.5f * Time.unscaledDeltaTime);
+        }
+
+        private static Image CreateBarImage(string name, RectTransform parent, Color color)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            var r = go.AddComponent<RectTransform>();
+            r.anchorMin = Vector2.zero;
+            r.anchorMax = Vector2.one;
+            r.offsetMin = new Vector2(3f, 3f);
+            r.offsetMax = new Vector2(-3f, -3f);
+
+            var img = go.AddComponent<Image>();
+            img.sprite = GetSolidSprite();
+            img.type = Image.Type.Filled;
+            img.fillMethod = Image.FillMethod.Horizontal;
+            img.fillAmount = 1f;
+            img.color = color;
+            img.raycastTarget = false;
+            return img;
+        }
+
+        private static Sprite GetSolidSprite()
+        {
+            if (cachedSolidSprite != null) return cachedSolidSprite;
+            var tex = new Texture2D(2, 2, TextureFormat.RGBA32, false) { hideFlags = HideFlags.HideAndDontSave };
+            tex.SetPixels(new[] { Color.white, Color.white, Color.white, Color.white });
+            tex.Apply();
+            cachedSolidSprite = Sprite.Create(tex, new Rect(0f, 0f, 2f, 2f), new Vector2(0.5f, 0.5f), 2f);
+            cachedSolidSprite.hideFlags = HideFlags.HideAndDontSave;
+            return cachedSolidSprite;
         }
     }
 }

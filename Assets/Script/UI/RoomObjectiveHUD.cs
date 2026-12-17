@@ -4,14 +4,34 @@ using UnityEngine.UI;
 
 namespace Cainos.PixelArtTopDown_Basic
 {
-    // HUD Enemy Count sederhana di bagian atas-tengah layar.
-    // Hanya muncul saat player berada di ruangan bermusuh (mendukung EnemySpawner maupun musuh manual/Boss).
+    public enum StageTimerMode
+    {
+        Stopwatch,  // Mengejar waktu (makin cepat makin besar skor)
+        Countdown   // Dikejar waktu (waktu habis = gagal/respawn)
+    }
+
+    // HUD Tengah-Atas: Timer stage + Enemy Count (muncul saat berada di ruangan bermusuh).
     // Setelah ruangan bersih, memunculkan panah kecil melayang menuju pintu keluar / area berikutnya.
     public class RoomObjectiveHUD : MonoBehaviour
     {
+        public static RoomObjectiveHUD Instance { get; private set; }
+
+        [Header("Timer (Atas-Tengah)")]
+        [SerializeField] private bool showTimer = true;
+        [SerializeField] private StageTimerMode timerMode = StageTimerMode.Stopwatch;
+        [SerializeField] private float countdownSeconds = 90f;
+        [SerializeField] private bool killPlayerOnTimeout = true;
+        [SerializeField] private int baseScore = 1000;
+        [SerializeField] private int scoreLossPerSecond = 5;
+        [SerializeField] private int minScore = 100;
+        [SerializeField] private bool showLiveScoreInStopwatch = false;
+        [SerializeField] private Vector2 timerOffset = new Vector2(0f, -18f);
+        [SerializeField] private Vector2 timerSize = new Vector2(150f, 38f);
+        [SerializeField] private Color timerWarningColor = new Color(1f, 0.35f, 0.32f, 1f);
+
         [Header("UI Enemy Count (Atas-Tengah)")]
-        [SerializeField] private Vector2 panelOffset = new Vector2(0f, -22f);
-        [SerializeField] private Vector2 panelSize = new Vector2(180f, 42f);
+        [SerializeField] private Vector2 panelOffset = new Vector2(0f, -62f);
+        [SerializeField] private Vector2 panelSize = new Vector2(180f, 40f);
         [SerializeField] private Color panelBgColor = new Color(0.06f, 0.08f, 0.11f, 0.72f);
         [SerializeField] private float fadeSpeed = 8f;
         [Tooltip("Jika scene tidak memakai RoomLockdown/EnemySpawner sama sekali, hitung semua musuh & boss aktif di scene.")]
@@ -25,9 +45,18 @@ namespace Cainos.PixelArtTopDown_Basic
         [SerializeField] private float arrowScale = 0.42f;
         [SerializeField] private Color arrowColor = new Color(0.35f, 1f, 0.65f, 0.95f);
 
+        public float ElapsedSeconds { get; private set; }
+        public float RemainingSeconds { get; private set; }
+        public int CurrentScore => Mathf.Max(minScore, baseScore - Mathf.FloorToInt(ElapsedSeconds) * scoreLossPerSecond);
+        public bool TimerStopped { get; private set; }
+
         private Transform player;
         private SpriteRenderer playerSprite;
         private PlayerDeath playerDeath;
+        private EndingScreen endingScreen;
+
+        private CanvasGroup timerGroup;
+        private TMP_Text timerText;
 
         private CanvasGroup panelGroup;
         private TMP_Text counterText;
@@ -44,9 +73,13 @@ namespace Cainos.PixelArtTopDown_Basic
         private bool showingExitArrow;
         private float exitArrowTimer;
         private float targetAlpha;
+        private bool timeoutTriggered;
+        private bool wasPlayerDead;
 
         private void Awake()
         {
+            Instance = this;
+            ResetTimer();
             BuildUI();
             BuildFloatingArrow();
         }
@@ -54,11 +87,23 @@ namespace Cainos.PixelArtTopDown_Basic
         private void Start()
         {
             FindPlayer();
+            endingScreen = FindObjectOfType<EndingScreen>();
         }
 
         private void OnDestroy()
         {
+            if (Instance == this) Instance = null;
             if (floatingArrowGo != null) Destroy(floatingArrowGo);
+        }
+
+        public void StopTimer() => TimerStopped = true;
+
+        public void ResetTimer()
+        {
+            ElapsedSeconds = 0f;
+            RemainingSeconds = Mathf.Max(1f, countdownSeconds);
+            TimerStopped = false;
+            timeoutTriggered = false;
         }
 
         private void Update()
@@ -73,17 +118,25 @@ namespace Cainos.PixelArtTopDown_Basic
                 }
             }
 
-            if (PauseManager.IsPaused || (playerDeath != null && playerDeath.IsDead))
-            {
-                if (playerDeath != null && playerDeath.IsDead)
-                    ResetAll();
+            bool isDead = playerDeath != null && playerDeath.IsDead;
+            bool justRespawned = wasPlayerDead && !isDead;
+            wasPlayerDead = isDead;
 
+            if (justRespawned && timerMode == StageTimerMode.Countdown)
+                ResetTimer();
+
+            if (PauseManager.IsPaused || isDead)
+            {
+                if (isDead) ResetAll();
+
+                SetTimerVisible(false);
                 targetAlpha = 0f;
                 UpdateAlpha();
                 if (floatingArrowGo != null) floatingArrowGo.SetActive(false);
                 return;
             }
 
+            UpdateTimer();
             UpdateRoomState();
             UpdateAlpha();
             UpdateFloatingArrow();
@@ -96,6 +149,67 @@ namespace Cainos.PixelArtTopDown_Basic
             player = p.transform;
             playerSprite = p.GetComponent<SpriteRenderer>();
             playerDeath = p.GetComponentInParent<PlayerDeath>();
+        }
+
+        private void UpdateTimer()
+        {
+            if (!showTimer)
+            {
+                SetTimerVisible(false);
+                return;
+            }
+
+            if (endingScreen != null && endingScreen.IsShowing)
+                TimerStopped = true;
+
+            SetTimerVisible(true);
+
+            if (!TimerStopped)
+            {
+                if (timerMode == StageTimerMode.Stopwatch)
+                {
+                    ElapsedSeconds += Time.deltaTime;
+                }
+                else
+                {
+                    RemainingSeconds = Mathf.Max(0f, RemainingSeconds - Time.deltaTime);
+                    if (RemainingSeconds <= 0f && !timeoutTriggered)
+                    {
+                        timeoutTriggered = true;
+                        if (killPlayerOnTimeout && playerDeath != null)
+                            playerDeath.Die();
+                    }
+                }
+            }
+
+            if (timerText == null) return;
+
+            if (timerMode == StageTimerMode.Stopwatch)
+            {
+                string timeStr = FormatTime(ElapsedSeconds);
+                timerText.text = showLiveScoreInStopwatch ? $"{timeStr}  |  {CurrentScore}" : timeStr;
+                timerText.color = Color.white;
+            }
+            else
+            {
+                timerText.text = FormatTime(RemainingSeconds);
+                timerText.color = RemainingSeconds <= 15f ? timerWarningColor : Color.white;
+            }
+        }
+
+        private static string FormatTime(float seconds)
+        {
+            int total = Mathf.Max(0, Mathf.FloorToInt(seconds));
+            int mins = total / 60;
+            int secs = total % 60;
+            return $"{mins:00}:{secs:00}";
+        }
+
+        private void SetTimerVisible(bool visible)
+        {
+            if (timerGroup == null) return;
+            float target = visible ? 1f : 0f;
+            timerGroup.alpha = Mathf.MoveTowards(timerGroup.alpha, target, fadeSpeed * Time.unscaledDeltaTime);
         }
 
         private void UpdateRoomState()
@@ -329,6 +443,7 @@ namespace Cainos.PixelArtTopDown_Basic
 
         private void HideAll()
         {
+            if (timerGroup != null) timerGroup.alpha = 0f;
             targetAlpha = 0f;
             if (panelGroup != null) panelGroup.alpha = 0f;
             if (floatingArrowGo != null) floatingArrowGo.SetActive(false);
@@ -422,7 +537,7 @@ namespace Cainos.PixelArtTopDown_Basic
             return CountAllSceneEnemies() > 0;
         }
 
-        // ---------- UI Sederhana di Atas-Tengah ----------
+        // ---------- UI Sederhana di Atas-Tengah (Timer + Enemy Count) ----------
         private void BuildUI()
         {
             Canvas parentCanvas = GetComponentInParent<Canvas>();
@@ -446,35 +561,56 @@ namespace Cainos.PixelArtTopDown_Basic
                 uiParent = canvasGo.transform;
             }
 
-            var panelGo = new GameObject("RoomObjectivePanel");
+            // 1. Timer Panel
+            Vector2 tSize = showLiveScoreInStopwatch && timerMode == StageTimerMode.Stopwatch
+                ? new Vector2(Mathf.Max(timerSize.x, 210f), timerSize.y)
+                : timerSize;
+            BuildTopCenterBox(uiParent, "StageTimerPanel", timerOffset, tSize, 22f, out timerGroup, out timerText);
+            timerGroup.alpha = showTimer ? 1f : 0f;
+
+            // 2. Enemy Count Panel (tepat di bawah Timer jika Timer aktif)
+            Vector2 countPos = showTimer ? panelOffset : new Vector2(panelOffset.x, -22f);
+            BuildTopCenterBox(uiParent, "RoomObjectivePanel", countPos, panelSize, 20f, out panelGroup, out counterText);
+        }
+
+        private void BuildTopCenterBox(
+            Transform uiParent,
+            string name,
+            Vector2 offset,
+            Vector2 size,
+            float fontSize,
+            out CanvasGroup group,
+            out TMP_Text label)
+        {
+            var panelGo = new GameObject(name);
             panelGo.transform.SetParent(uiParent, false);
             var panelRect = panelGo.AddComponent<RectTransform>();
             panelRect.anchorMin = new Vector2(0.5f, 1f);
             panelRect.anchorMax = new Vector2(0.5f, 1f);
             panelRect.pivot = new Vector2(0.5f, 1f);
-            panelRect.anchoredPosition = panelOffset;
-            panelRect.sizeDelta = panelSize;
+            panelRect.anchoredPosition = offset;
+            panelRect.sizeDelta = size;
 
             var bg = panelGo.AddComponent<Image>();
             bg.color = panelBgColor;
             bg.raycastTarget = false;
 
-            panelGroup = panelGo.AddComponent<CanvasGroup>();
-            panelGroup.alpha = 0f;
-            panelGroup.blocksRaycasts = false;
-            panelGroup.interactable = false;
+            group = panelGo.AddComponent<CanvasGroup>();
+            group.alpha = 0f;
+            group.blocksRaycasts = false;
+            group.interactable = false;
 
-            var textGo = new GameObject("CounterText");
+            var textGo = new GameObject("Text");
             textGo.transform.SetParent(panelRect, false);
-            counterText = textGo.AddComponent<TextMeshProUGUI>();
-            counterText.fontSize = 22f;
-            counterText.fontStyle = FontStyles.Bold;
-            counterText.color = Color.white;
-            counterText.alignment = TextAlignmentOptions.Center;
-            counterText.enableWordWrapping = false;
-            counterText.raycastTarget = false;
+            label = textGo.AddComponent<TextMeshProUGUI>();
+            label.fontSize = fontSize;
+            label.fontStyle = FontStyles.Bold;
+            label.color = Color.white;
+            label.alignment = TextAlignmentOptions.Center;
+            label.enableWordWrapping = false;
+            label.raycastTarget = false;
 
-            var tr = counterText.rectTransform;
+            var tr = label.rectTransform;
             tr.anchorMin = Vector2.zero;
             tr.anchorMax = Vector2.one;
             tr.offsetMin = new Vector2(10f, 4f);

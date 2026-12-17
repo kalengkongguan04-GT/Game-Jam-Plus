@@ -1501,8 +1501,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 56a6979002b13484596cfb49bf02d39f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  panelOffset: {x: 0, y: -22}
-  panelSize: {x: 180, y: 42}
+  showTimer: 1
+  timerMode: 0
+  countdownSeconds: 90
+  killPlayerOnTimeout: 1
+  baseScore: 1000
+  scoreLossPerSecond: 5
+  minScore: 100
+  showLiveScoreInStopwatch: 0
+  timerOffset: {x: 0, y: -18}
+  timerSize: {x: 150, y: 38}
+  timerWarningColor: {r: 1, g: 0.35, b: 0.32, a: 1}
+  panelOffset: {x: 0, y: -62}
+  panelSize: {x: 180, y: 40}
   panelBgColor: {r: 0.08, g: 0.1, b: 0.14, a: 0.86}
   fadeSpeed: 8
   countSceneEnemiesWhenNoRoom: 1
