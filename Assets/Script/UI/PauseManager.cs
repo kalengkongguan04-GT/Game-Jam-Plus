@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 using UnityEngine.Serialization;
+using UnityEngine.EventSystems;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
 #endif
@@ -25,6 +26,32 @@ public class PauseManager : MonoBehaviour
 
     private static int lastResumedFrame = -1;
 
+    private void Awake()
+    {
+        // Hilangkan kotak putih bawaan prefab di objek PauseMenu jika masih ada
+        var selfImg = GetComponent<Image>();
+        if (selfImg != null)
+        {
+            selfImg.enabled = false;
+            selfImg.raycastTarget = false;
+        }
+
+        EnsureCanvasAndEventSystem();
+
+        if (pausePanel != null)
+        {
+            var pr = pausePanel.GetComponent<RectTransform>();
+            if (pr != null)
+            {
+                pr.anchorMin = Vector2.zero;
+                pr.anchorMax = Vector2.one;
+                pr.anchoredPosition = Vector2.zero;
+                pr.sizeDelta = Vector2.zero;
+            }
+            pausePanel.SetActive(false);
+        }
+    }
+
     private void Start()
     {
         IsPaused = false;
@@ -45,6 +72,50 @@ public class PauseManager : MonoBehaviour
         if (mainMenuButton != null) mainMenuButton.onClick.AddListener(BackToMainMenu);
     }
 
+    private void EnsureCanvasAndEventSystem()
+    {
+        Canvas parentCanvas = GetComponentInParent<Canvas>();
+        if (parentCanvas == null)
+        {
+            var canvasGo = new GameObject("PauseCanvas");
+            var c = canvasGo.AddComponent<Canvas>();
+            c.renderMode = RenderMode.ScreenSpaceOverlay;
+            c.sortingOrder = 100;
+
+            var scaler = canvasGo.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.matchWidthOrHeight = 0.5f;
+
+            canvasGo.AddComponent<GraphicRaycaster>();
+            transform.SetParent(canvasGo.transform, false);
+        }
+        else
+        {
+            var ownCanvas = GetComponent<Canvas>();
+            if (ownCanvas == null) ownCanvas = gameObject.AddComponent<Canvas>();
+            ownCanvas.overrideSorting = true;
+            ownCanvas.sortingOrder = 100;
+            if (GetComponent<GraphicRaycaster>() == null)
+                gameObject.AddComponent<GraphicRaycaster>();
+        }
+
+        var rt = GetComponent<RectTransform>();
+        if (rt != null)
+        {
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.anchoredPosition = Vector2.zero;
+            rt.sizeDelta = Vector2.zero;
+            rt.localScale = Vector3.one;
+        }
+
+        if (EventSystem.current == null)
+        {
+            new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
+        }
+    }
+
     private void Update()
     {
         if (EscPressed())
@@ -56,11 +127,16 @@ public class PauseManager : MonoBehaviour
 
     private bool EscPressed()
     {
+        bool pressed = false;
 #if ENABLE_INPUT_SYSTEM
-        return Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;
-#else
-        return Input.GetKeyDown(KeyCode.Escape);
+        if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+            pressed = true;
 #endif
+#if ENABLE_LEGACY_INPUT_MANAGER
+        if (Input.GetKeyDown(KeyCode.Escape))
+            pressed = true;
+#endif
+        return pressed;
     }
 
     public void Pause()
