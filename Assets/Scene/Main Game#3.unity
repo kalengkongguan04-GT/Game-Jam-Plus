@@ -660,10 +660,59 @@ PrefabInstance:
       propertyPath: m_Name
       value: ==UI_Manager==
       objectReference: {fileID: 0}
+    - target: {fileID: 5960071309928099370, guid: c59513adf532fc242b8912a0efcde796,
+        type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5960071309928099370, guid: c59513adf532fc242b8912a0efcde796,
+        type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5960071309928099370, guid: c59513adf532fc242b8912a0efcde796,
+        type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.4970089
+      objectReference: {fileID: 0}
+    - target: {fileID: 5960071309928099370, guid: c59513adf532fc242b8912a0efcde796,
+        type: 3}
+      propertyPath: m_LocalScale.y
+      value: 4.892012
+      objectReference: {fileID: 0}
+    - target: {fileID: 5960071309928099370, guid: c59513adf532fc242b8912a0efcde796,
+        type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.4970089
+      objectReference: {fileID: 0}
+    - target: {fileID: 5960071309928099370, guid: c59513adf532fc242b8912a0efcde796,
+        type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 138.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 5960071309928099370, guid: c59513adf532fc242b8912a0efcde796,
+        type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -73
+      objectReference: {fileID: 0}
+    - target: {fileID: 6532178660494667379, guid: c59513adf532fc242b8912a0efcde796,
+        type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 5.5178223
+      objectReference: {fileID: 0}
+    - target: {fileID: 6532178660494667379, guid: c59513adf532fc242b8912a0efcde796,
+        type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -1.5072403
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5921233376370169400, guid: c59513adf532fc242b8912a0efcde796,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 9200000001}
     - targetCorrespondingSourceObject: {fileID: 3335762811031075725, guid: c59513adf532fc242b8912a0efcde796,
         type: 3}
       insertIndex: -1
@@ -722,8 +771,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   showTimer: 1
-  timerMode: 0
-  countdownSeconds: 90
+  timerMode: 1
+  countdownSeconds: 120
   killPlayerOnTimeout: 1
   baseScore: 1000
   scoreLossPerSecond: 5
@@ -2396,6 +2445,208 @@ BoxCollider2D:
   serializedVersion: 2
   m_Size: {x: 5.98, y: 4.49}
   m_EdgeRadius: 0
+--- !u!1 &297596114 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5921233376370169400, guid: c59513adf532fc242b8912a0efcde796,
+    type: 3}
+  m_PrefabInstance: {fileID: 297596109}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &9200000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 297596114}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba6a1caed3154d119365ae8caa05362c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  guiderIcon: {fileID: 21300000, guid: 9b92817281abc8a439b6e18375422b81, type: 3}
+  defaultDuration: 15
+  hideOnCombatRoomTrigger: 1
+  messageAppearSfx: {fileID: 0}
+  sfxSource: {fileID: 0}
+  messageSfxVolume: 0.7
+  showPauseButton: 1
+  topRightOffset: {x: -24, y: -20}
+  bubbleWidth: 470
+  bubbleMinHeight: 72
+  slideOffsetX: 540
+  slideInDuration: 0.3
+  slideOutDuration: 0.24
+  bubbleBgColor: {r: 0.11, g: 0.12, b: 0.16, a: 0.94}
+  bubbleBorderColor: {r: 0.55, g: 0.62, b: 0.75, a: 0.45}
+  badgeBgColor: {r: 0.08, g: 0.22, b: 0.52, a: 1}
+--- !u!1 &9200000010
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 9200000011}
+  - component: {fileID: 9200000012}
+  m_Layer: 0
+  m_Name: GuiderTrigger_L3_Stage1
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &9200000011
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9200000010}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.05, y: -3.5, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &9200000012
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9200000010}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 79ef8d62e19c10847a6d4593471bd72c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  guiderText: There's a powerful monster here. One hit won't be enough to take it down.
+  sequence: []
+  targetRoom: {fileID: 941160744}
+  displayDuration: 15
+  hideOnCombatRoomTrigger: 0
+  triggerOnce: 1
+  triggerOnStart: 1
+  startDelay: 0.4
+  appearSfx: {fileID: 0}
+  sfxSource: {fileID: 0}
+  onTriggered:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!1 &9200000020
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 9200000021}
+  - component: {fileID: 9200000022}
+  - component: {fileID: 9200000023}
+  m_Layer: 0
+  m_Name: GuiderTrigger_L3_Stage2
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &9200000021
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9200000020}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.05, y: 6.2, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!61 &9200000022
+BoxCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9200000020}
+  m_Enabled: 1
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 1
+  m_UsedByEffector: 0
+  m_UsedByComposite: 0
+  m_Offset: {x: 0, y: 0}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0, y: 0}
+    oldSize: {x: 0, y: 0}
+    newSize: {x: 0, y: 0}
+    adaptiveTilingThreshold: 0
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  serializedVersion: 2
+  m_Size: {x: 10, y: 2.2}
+  m_EdgeRadius: 0
+--- !u!114 &9200000023
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9200000020}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 79ef8d62e19c10847a6d4593471bd72c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  guiderText: 
+  sequence:
+  - text: We've reached the end.
+    duration: 5
+    untilStageCleared: 0
+    hideOnCombatRoomTrigger: 0
+  - text: Finish this. Defeat every last enemy!!!
+    duration: 15
+    untilStageCleared: 0
+    hideOnCombatRoomTrigger: 0
+  targetRoom: {fileID: 871885096}
+  displayDuration: 15
+  hideOnCombatRoomTrigger: 0
+  triggerOnce: 1
+  triggerOnStart: 0
+  startDelay: 0.6
+  appearSfx: {fileID: 0}
+  sfxSource: {fileID: 0}
+  onTriggered:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -2412,3 +2663,5 @@ SceneRoots:
   - {fileID: 1509263154}
   - {fileID: 941160746}
   - {fileID: 871885098}
+  - {fileID: 9200000011}
+  - {fileID: 9200000021}
