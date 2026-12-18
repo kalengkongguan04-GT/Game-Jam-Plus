@@ -43,6 +43,7 @@ namespace Cainos.PixelArtTopDown_Basic
 
         public bool IsLocked { get; private set; }
         public static readonly List<RoomLockdown> All = new List<RoomLockdown>();
+        public static event System.Action<RoomLockdown> OnAnyRoomLocked;
 
         private BoxCollider2D area;
         private Transform player;
@@ -196,6 +197,7 @@ namespace Cainos.PixelArtTopDown_Basic
             wasDead = death != null && death.IsDead;
             SetBarriers(true);
             onLock.Invoke();
+            OnAnyRoomLocked?.Invoke(this);
         }
 
         private void Unlock(bool cleared)

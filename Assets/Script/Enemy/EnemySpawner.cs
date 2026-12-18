@@ -131,6 +131,7 @@ namespace Cainos.PixelArtTopDown_Basic
 
         // Semua spawner di scene (dipakai sistem respawn)
         public static readonly List<EnemySpawner> All = new List<EnemySpawner>();
+        public static event System.Action<EnemySpawner> OnAnySpawnerTriggered;
 
         private BoxCollider2D area;
         private Transform player;
@@ -271,7 +272,10 @@ namespace Cainos.PixelArtTopDown_Basic
         {
             if (!spawnWhenPlayerEnters || hasSpawned) return;
             if (other.CompareTag("Player") || (player != null && other.transform.IsChildOf(player)))
+            {
                 SpawnAll();
+                if (hasSpawned) OnAnySpawnerTriggered?.Invoke(this);
+            }
         }
 
         public void SpawnAll()
