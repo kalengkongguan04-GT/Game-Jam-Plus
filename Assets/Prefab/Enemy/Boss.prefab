@@ -313,7 +313,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 664c9ef7aa6b5854889c58ee47c16c64, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  maxHp: 6
+  maxHp: 10
   hitFlashColor: {r: 0.45, g: 0.95, b: 1, a: 1}
   hitFlashDuration: 0.09
   hitKnockbackSpeed: 3.2

@@ -19,12 +19,18 @@ public class LevelTransition : MonoBehaviour
     [Header("Delay (opsional)")]
     [SerializeField] private float delay = 0f;
 
+    [Header("Visual (opsional)")]
+    [Tooltip("Objek visual portal yang dimunculkan hanya setelah portal terbuka (Unlock).")]
+    [SerializeField] private GameObject unlockedVisual;
+
     private bool isLocked;
     private bool isLoading;
 
     private void Start()
     {
         isLocked = startLocked;
+        if (unlockedVisual != null)
+            unlockedVisual.SetActive(!isLocked);
 
         // Cek setup di awal biar ketahuan kalau ada yang salah
         if (!Application.CanStreamedLevelBeLoaded(nextSceneName))
@@ -35,8 +41,17 @@ public class LevelTransition : MonoBehaviour
             Debug.LogError("[LevelTransition] Objek ini tidak punya Collider. Tambahkan Box Collider (3D) atau Box Collider 2D.", this);
     }
 
-    public void Unlock() => isLocked = false;
-    public void Lock() => isLocked = true;
+    public void Unlock()
+    {
+        isLocked = false;
+        if (unlockedVisual != null) unlockedVisual.SetActive(true);
+    }
+
+    public void Lock()
+    {
+        isLocked = true;
+        if (unlockedVisual != null) unlockedVisual.SetActive(false);
+    }
 
     public void LoadNextLevel()
     {
@@ -62,6 +77,12 @@ public class LevelTransition : MonoBehaviour
     // ---- Trigger 2D ----
     private void OnTriggerEnter2D(Collider2D other) => TryEnter(other.gameObject,
         other.attachedRigidbody ? other.attachedRigidbody.gameObject : null);
+
+    private void OnTriggerStay2D(Collider2D other)
+    {
+        if (isLocked || isLoading) return;
+        TryEnter(other.gameObject, other.attachedRigidbody ? other.attachedRigidbody.gameObject : null);
+    }
 
     // ---- Kalau yang kepanggil ini, berarti Is Trigger belum dicentang ----
     private void OnCollisionEnter(Collision c) => WarnNotTrigger(c.gameObject);
@@ -90,6 +111,43 @@ public class LevelTransition : MonoBehaviour
             return;
         }
 
+        // Jangan pernah pindah level kalau player sedang dalam kondisi mati / respawning
+        var death = (rbObject != null ? rbObject : hit).GetComponentInParent<Cainos.PixelArtTopDown_Basic.PlayerDeath>();
+        if (death == null) death = hit.transform.root.GetComponentInChildren<Cainos.PixelArtTopDown_Basic.PlayerDeath>();
+        if (death != null && death.IsDead)
+        {
+            Debug.Log("[LevelTransition] Ditolak: player sedang mati (IsDead).");
+            return;
+        }
+
+        // Pengaman tambahan: kalau portal Start Locked dan berada di dalam RoomLockdown yang belum bersih, tolak transisi
+        if (startLocked && IsInsideUnclearedRoom())
+        {
+            isLocked = true;
+            Debug.Log("[LevelTransition] Ditolak: ruangan portal belum bersih (RoomLockdown/Spawner belum selesai).");
+            return;
+        }
+
         LoadNextLevel();
+    }
+
+    private bool IsInsideUnclearedRoom()
+    {
+        foreach (var rl in Cainos.PixelArtTopDown_Basic.RoomLockdown.All)
+        {
+            if (rl == null) continue;
+            var col = rl.GetComponent<Collider2D>();
+            if (col == null || !col.OverlapPoint(transform.position)) continue;
+
+            if (rl.IsLocked) return true;
+            if (rl.spawners != null)
+            {
+                foreach (var sp in rl.spawners)
+                {
+                    if (sp != null && !sp.IsCleared) return true;
+                }
+            }
+        }
+        return false;
     }
 }

@@ -1550,6 +1550,9 @@ MonoBehaviour:
       m_Calls: []
   onUnlock:
     m_PersistentCalls:
+      m_Calls: []
+  onRoomCleared:
+    m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 412035601}
         m_TargetAssemblyTypeName: LevelTransition, Assembly-CSharp
@@ -1563,9 +1566,6 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
-  onRoomCleared:
-    m_PersistentCalls:
-      m_Calls: []
 --- !u!61 &675567082
 BoxCollider2D:
   m_ObjectHideFlags: 0

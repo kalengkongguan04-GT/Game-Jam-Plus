@@ -1321,7 +1321,12 @@ PrefabInstance:
     - target: {fileID: 4304204615395802247, guid: e17eeddda52244448bd71ef8c68f64e0,
         type: 3}
       propertyPath: waves.Array.size
-      value: 3
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 4304204615395802247, guid: e17eeddda52244448bd71ef8c68f64e0,
+        type: 3}
+      propertyPath: waitUntilWaveCleared
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4304204615395802247, guid: e17eeddda52244448bd71ef8c68f64e0,
         type: 3}
@@ -1341,22 +1346,32 @@ PrefabInstance:
     - target: {fileID: 4304204615395802247, guid: e17eeddda52244448bd71ef8c68f64e0,
         type: 3}
       propertyPath: waves.Array.data[0].label
-      value: 
+      value: 'Wave 1: 4K Surround (10s)'
       objectReference: {fileID: 0}
     - target: {fileID: 4304204615395802247, guid: e17eeddda52244448bd71ef8c68f64e0,
         type: 3}
       propertyPath: waves.Array.data[1].label
-      value: 
+      value: 'Wave 2: 4S Corner (10s)'
       objectReference: {fileID: 0}
     - target: {fileID: 4304204615395802247, guid: e17eeddda52244448bd71ef8c68f64e0,
         type: 3}
       propertyPath: waves.Array.data[2].label
-      value: 
+      value: 'Wave 3: 2B Center (8s)'
       objectReference: {fileID: 0}
     - target: {fileID: 4304204615395802247, guid: e17eeddda52244448bd71ef8c68f64e0,
         type: 3}
       propertyPath: waves.Array.data[3].label
-      value: 'Wave 4: 1S 2B Center (tunggu habis)'
+      value: 'Wave 4: 5K 3S Random (8s)'
+      objectReference: {fileID: 0}
+    - target: {fileID: 4304204615395802247, guid: e17eeddda52244448bd71ef8c68f64e0,
+        type: 3}
+      propertyPath: waves.Array.data[4].label
+      value: 'Wave 5: 5K 2S Corner (8s)'
+      objectReference: {fileID: 0}
+    - target: {fileID: 4304204615395802247, guid: e17eeddda52244448bd71ef8c68f64e0,
+        type: 3}
+      propertyPath: waves.Array.data[5].label
+      value: 'Wave 6: 5K Center (tunggu habis)'
       objectReference: {fileID: 0}
     - target: {fileID: 4304204615395802247, guid: e17eeddda52244448bd71ef8c68f64e0,
         type: 3}
@@ -1376,6 +1391,16 @@ PrefabInstance:
     - target: {fileID: 4304204615395802247, guid: e17eeddda52244448bd71ef8c68f64e0,
         type: 3}
       propertyPath: waves.Array.data[3].pattern
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4304204615395802247, guid: e17eeddda52244448bd71ef8c68f64e0,
+        type: 3}
+      propertyPath: waves.Array.data[4].pattern
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 4304204615395802247, guid: e17eeddda52244448bd71ef8c68f64e0,
+        type: 3}
+      propertyPath: waves.Array.data[5].pattern
       value: 5
       objectReference: {fileID: 0}
     - target: {fileID: 4304204615395802247, guid: e17eeddda52244448bd71ef8c68f64e0,
@@ -1396,7 +1421,7 @@ PrefabInstance:
     - target: {fileID: 4304204615395802247, guid: e17eeddda52244448bd71ef8c68f64e0,
         type: 3}
       propertyPath: waves.Array.data[2].largeCount
-      value: 1
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 4304204615395802247, guid: e17eeddda52244448bd71ef8c68f64e0,
         type: 3}
@@ -1406,12 +1431,22 @@ PrefabInstance:
     - target: {fileID: 4304204615395802247, guid: e17eeddda52244448bd71ef8c68f64e0,
         type: 3}
       propertyPath: waves.Array.data[3].largeCount
-      value: 2
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4304204615395802247, guid: e17eeddda52244448bd71ef8c68f64e0,
         type: 3}
       propertyPath: waves.Array.data[3].smallCount
-      value: 0
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 4304204615395802247, guid: e17eeddda52244448bd71ef8c68f64e0,
+        type: 3}
+      propertyPath: waves.Array.data[4].smallCount
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 4304204615395802247, guid: e17eeddda52244448bd71ef8c68f64e0,
+        type: 3}
+      propertyPath: waves.Array.data[5].smallCount
+      value: 5
       objectReference: {fileID: 0}
     - target: {fileID: 4304204615395802247, guid: e17eeddda52244448bd71ef8c68f64e0,
         type: 3}
@@ -1426,7 +1461,12 @@ PrefabInstance:
     - target: {fileID: 4304204615395802247, guid: e17eeddda52244448bd71ef8c68f64e0,
         type: 3}
       propertyPath: waves.Array.data[3].mediumCount
-      value: 1
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 4304204615395802247, guid: e17eeddda52244448bd71ef8c68f64e0,
+        type: 3}
+      propertyPath: waves.Array.data[4].mediumCount
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 4304204615395802247, guid: e17eeddda52244448bd71ef8c68f64e0,
         type: 3}
@@ -1436,22 +1476,42 @@ PrefabInstance:
     - target: {fileID: 4304204615395802247, guid: e17eeddda52244448bd71ef8c68f64e0,
         type: 3}
       propertyPath: waves.Array.data[3].delayBeforeWave
-      value: 3
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4304204615395802247, guid: e17eeddda52244448bd71ef8c68f64e0,
+        type: 3}
+      propertyPath: waves.Array.data[4].delayBeforeWave
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4304204615395802247, guid: e17eeddda52244448bd71ef8c68f64e0,
+        type: 3}
+      propertyPath: waves.Array.data[5].delayBeforeWave
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4304204615395802247, guid: e17eeddda52244448bd71ef8c68f64e0,
         type: 3}
       propertyPath: waves.Array.data[0].waitNextWaveSeconds
-      value: 5
+      value: 10
       objectReference: {fileID: 0}
     - target: {fileID: 4304204615395802247, guid: e17eeddda52244448bd71ef8c68f64e0,
         type: 3}
       propertyPath: waves.Array.data[1].waitNextWaveSeconds
-      value: 8
+      value: 10
       objectReference: {fileID: 0}
     - target: {fileID: 4304204615395802247, guid: e17eeddda52244448bd71ef8c68f64e0,
         type: 3}
       propertyPath: waves.Array.data[2].waitNextWaveSeconds
-      value: 0
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 4304204615395802247, guid: e17eeddda52244448bd71ef8c68f64e0,
+        type: 3}
+      propertyPath: waves.Array.data[3].waitNextWaveSeconds
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 4304204615395802247, guid: e17eeddda52244448bd71ef8c68f64e0,
+        type: 3}
+      propertyPath: waves.Array.data[4].waitNextWaveSeconds
+      value: 8
       objectReference: {fileID: 0}
     - target: {fileID: 4304204615395802247, guid: e17eeddda52244448bd71ef8c68f64e0,
         type: 3}
@@ -1471,6 +1531,16 @@ PrefabInstance:
     - target: {fileID: 4304204615395802247, guid: e17eeddda52244448bd71ef8c68f64e0,
         type: 3}
       propertyPath: waves.Array.data[3].staggerBetweenSpawns
+      value: 0.08
+      objectReference: {fileID: 0}
+    - target: {fileID: 4304204615395802247, guid: e17eeddda52244448bd71ef8c68f64e0,
+        type: 3}
+      propertyPath: waves.Array.data[4].staggerBetweenSpawns
+      value: 0.08
+      objectReference: {fileID: 0}
+    - target: {fileID: 4304204615395802247, guid: e17eeddda52244448bd71ef8c68f64e0,
+        type: 3}
+      propertyPath: waves.Array.data[5].staggerBetweenSpawns
       value: 0.08
       objectReference: {fileID: 0}
     - target: {fileID: 4505916318380379805, guid: e17eeddda52244448bd71ef8c68f64e0,
@@ -1624,7 +1694,7 @@ PrefabInstance:
     - target: {fileID: 5435886860005862934, guid: e17eeddda52244448bd71ef8c68f64e0,
         type: 3}
       propertyPath: waves.Array.data[2].label
-      value: 'Wave 3: 2K 2S Pincer (tunggu habis)'
+      value: 'Wave 3: 2K 2S 1B Pincer (tunggu habis)'
       objectReference: {fileID: 0}
     - target: {fileID: 5435886860005862934, guid: e17eeddda52244448bd71ef8c68f64e0,
         type: 3}
@@ -1654,7 +1724,7 @@ PrefabInstance:
     - target: {fileID: 5435886860005862934, guid: e17eeddda52244448bd71ef8c68f64e0,
         type: 3}
       propertyPath: waves.Array.data[2].largeCount
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5435886860005862934, guid: e17eeddda52244448bd71ef8c68f64e0,
         type: 3}

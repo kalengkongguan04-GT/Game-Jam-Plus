@@ -19,6 +19,8 @@ namespace Cainos.PixelArtTopDown_Basic
         private void OnTriggerEnter2D(Collider2D other)
         {
             if (ending == null || !other.CompareTag("Player")) return;
+            var death = other.GetComponentInParent<PlayerDeath>();
+            if (death != null && death.IsDead) return;
             if (requiredDoor != null && !requiredDoor.IsOpen) return;
             ending.Show();
         }

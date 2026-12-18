@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
+using UnityEditor.Events;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -390,6 +391,92 @@ namespace Cainos.PixelArtTopDown_Basic
                 }
             }
             return null;
+        }
+
+        [MenuItem("Tools/Setup Level 2 Portal")]
+        public static void SetupLevel2Portal()
+        {
+            const string level2Path = "Assets/Scene/Main Game#2.unity";
+            Scene scene = SceneManager.GetActiveScene();
+            if (scene.path != level2Path)
+                scene = EditorSceneManager.OpenScene(level2Path, OpenSceneMode.Single);
+
+            RoomLockdown stage4Lockdown = null;
+            LevelTransition existingPortal = null;
+            foreach (GameObject root in scene.GetRootGameObjects())
+            {
+                if (stage4Lockdown == null && root.name == "Lockdown_L2_Stage4")
+                    stage4Lockdown = root.GetComponent<RoomLockdown>();
+                if (existingPortal == null)
+                    existingPortal = root.GetComponentInChildren<LevelTransition>(true);
+            }
+
+            if (stage4Lockdown == null)
+            {
+                Debug.LogError("[SetupLevel2Portal] Lockdown_L2_Stage4 tidak ditemukan di Main Game#2!");
+                return;
+            }
+
+            GameObject portalObj = existingPortal != null ? existingPortal.gameObject : new GameObject("Portal_Level3");
+            if (existingPortal == null)
+                SceneManager.MoveGameObjectToScene(portalObj, scene);
+
+            portalObj.name = "Portal_Level3";
+            portalObj.transform.position = new Vector3(195.5f, -7.67f, 0f);
+            portalObj.transform.rotation = Quaternion.identity;
+            portalObj.transform.localScale = Vector3.one;
+
+            BoxCollider2D box = portalObj.GetComponent<BoxCollider2D>();
+            if (box == null) box = portalObj.AddComponent<BoxCollider2D>();
+            box.isTrigger = true;
+            box.offset = Vector2.zero;
+            box.size = new Vector2(1.4f, 2.4f);
+
+            LevelTransition portal = portalObj.GetComponent<LevelTransition>();
+            if (portal == null) portal = portalObj.AddComponent<LevelTransition>();
+
+            Transform visualTf = portalObj.transform.Find("PortalVisual");
+            GameObject visualObj = visualTf != null ? visualTf.gameObject : new GameObject("PortalVisual");
+            visualObj.transform.SetParent(portalObj.transform, false);
+            visualObj.transform.localPosition = new Vector3(0.25f, 0f, 0f);
+            visualObj.transform.localRotation = Quaternion.identity;
+            visualObj.transform.localScale = new Vector3(0.45f, 1.75f, 1f);
+
+            SpriteRenderer sr = visualObj.GetComponent<SpriteRenderer>();
+            if (sr == null) sr = visualObj.AddComponent<SpriteRenderer>();
+            Sprite gateSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/UI/Assets/Laser Wall Side.png");
+            if (gateSprite != null) sr.sprite = gateSprite;
+            sr.color = new Color(0.15f, 1f, 0.75f, 0.9f);
+            sr.sortingLayerName = "Layer 2";
+            sr.sortingOrder = 6;
+            visualObj.SetActive(false);
+
+            SerializedObject portalSo = new SerializedObject(portal);
+            var spNext = portalSo.FindProperty("nextSceneName");
+            if (spNext != null) spNext.stringValue = "Main Game#3";
+            var spTag = portalSo.FindProperty("playerTag");
+            if (spTag != null) spTag.stringValue = "Player";
+            var spLocked = portalSo.FindProperty("startLocked");
+            if (spLocked != null) spLocked.boolValue = true;
+            var spDelay = portalSo.FindProperty("delay");
+            if (spDelay != null) spDelay.floatValue = 0f;
+            var spVisual = portalSo.FindProperty("unlockedVisual");
+            if (spVisual != null) spVisual.objectReferenceValue = visualObj;
+            portalSo.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(portal);
+
+            // Bersihkan listener lama di onUnlock dan pasang Portal_Level3.Unlock() ke onRoomCleared
+            for (int i = stage4Lockdown.onUnlock.GetPersistentEventCount() - 1; i >= 0; i--)
+                UnityEventTools.RemovePersistentListener(stage4Lockdown.onUnlock, i);
+            for (int i = stage4Lockdown.onRoomCleared.GetPersistentEventCount() - 1; i >= 0; i--)
+                UnityEventTools.RemovePersistentListener(stage4Lockdown.onRoomCleared, i);
+
+            UnityEventTools.AddPersistentListener(stage4Lockdown.onRoomCleared, portal.Unlock);
+            EditorUtility.SetDirty(stage4Lockdown);
+
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            Debug.Log("[SetupLevel2Portal] Portal_Level3 terpasang & terhubung ke Lockdown_L2_Stage4.onRoomCleared -> Main Game#3.");
         }
     }
 }
