@@ -38,6 +38,8 @@ namespace Cainos.PixelArtTopDown_Basic
         [Header("Event (SFX, efek, dll)")]
         public UnityEvent onLock;
         public UnityEvent onUnlock;
+        [Tooltip("Dipanggil HANYA saat seluruh musuh/wave di ruangan ini benar-benar habis (bukan saat reset/respawn). Cocok untuk Portal / EndingScreen.")]
+        public UnityEvent onRoomCleared;
 
         public bool IsLocked { get; private set; }
         public static readonly List<RoomLockdown> All = new List<RoomLockdown>();
@@ -153,16 +155,16 @@ namespace Cainos.PixelArtTopDown_Basic
 
                 if (!RoomActive())
                 {
-                    Unlock(); // semua musuh mati
+                    Unlock(true); // semua musuh mati
                 }
                 else if (justRespawned && !InsideInner())
                 {
                     // Baru respawn dan tidak berada di area dalam ruangan (mis. checkpoint di luar atau di tepi pintu masuk)
-                    Unlock();
+                    Unlock(false);
                 }
                 else if (!dead && !area.OverlapPoint(player.position))
                 {
-                    Unlock(); // pengaman: player ada di luar area sama sekali
+                    Unlock(false); // pengaman: player ada di luar area sama sekali
                 }
             }
         }
@@ -196,11 +198,12 @@ namespace Cainos.PixelArtTopDown_Basic
             onLock.Invoke();
         }
 
-        private void Unlock()
+        private void Unlock(bool cleared)
         {
             IsLocked = false;
             SetBarriers(false);
             onUnlock.Invoke();
+            if (cleared) onRoomCleared.Invoke();
         }
 
         private void SetBarriers(bool on)

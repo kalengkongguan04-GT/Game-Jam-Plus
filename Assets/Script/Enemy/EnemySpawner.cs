@@ -22,7 +22,8 @@ namespace Cainos.PixelArtTopDown_Basic
         Side,      // Sisi: semua dari satu dinding
         Pincer,    // Jepit: dari dua dinding berhadapan
         Corner,    // Sudut: dari pojok arena
-        Surround   // Kepung: melingkar di sekitar pemain
+        Surround,  // Kepung: melingkar di sekitar pemain
+        Center     // Tengah: muncul di tengah ruangan (cocok untuk Boss)
     }
 
     public enum SideDirection
@@ -54,6 +55,8 @@ namespace Cainos.PixelArtTopDown_Basic
         [Min(0)] public int smallCount = 2;   // K = Kecil (Enemy Mele)
         [Min(0)] public int mediumCount = 0;  // S = Sedang (Enemy Range)
         [Min(0)] public int largeCount = 0;   // B = Besar (Boss)
+        [Tooltip("Jeda tambahan (detik) sebelum wave ini muncul (misal jeda dramatis sebelum Boss muncul di tengah map).")]
+        [Min(0f)] public float delayBeforeWave = 0f;
         [Tooltip("Detik tunggu maksimal (hanya dipakai jika Wait Until Wave Cleared di spawner dimatikan).")]
         [Min(0f)] public float waitNextWaveSeconds = 5f;
         [Tooltip("Jeda kecil antar mob dalam 1 wave (0 = muncul serentak).")]
@@ -421,6 +424,9 @@ namespace Cainos.PixelArtTopDown_Basic
                 var w = waves[wIdx];
                 if (w == null) continue;
 
+                if (w.delayBeforeWave > 0f)
+                    yield return new WaitForSeconds(w.delayBeforeWave);
+
                 var list = BuildWaveMobList(w);
                 SideDirection chosenSide = ResolveSideForWave(w);
 
@@ -446,6 +452,18 @@ namespace Cainos.PixelArtTopDown_Basic
         private List<GameObject> BuildWaveMobList(SpawnWave w)
         {
             var list = new List<GameObject>();
+            if (w.pattern == WaveSpawnPattern.Center)
+            {
+                // Boss (B) ditempatkan lebih dulu agar tepat di pusat ruangan
+                if (largePrefab != null)
+                    for (int i = 0; i < w.largeCount; i++) list.Add(largePrefab);
+                if (mediumPrefab != null)
+                    for (int i = 0; i < w.mediumCount; i++) list.Add(mediumPrefab);
+                if (smallPrefab != null)
+                    for (int i = 0; i < w.smallCount; i++) list.Add(smallPrefab);
+                return list;
+            }
+
             if (smallPrefab != null)
                 for (int i = 0; i < w.smallCount; i++) list.Add(smallPrefab);
             if (mediumPrefab != null)
@@ -637,6 +655,21 @@ namespace Cainos.PixelArtTopDown_Basic
                     float angle = (Mathf.PI * 2f * index / Mathf.Max(1, totalInWave)) + Random.Range(-0.18f, 0.18f);
                     Vector2 raw = center + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * surroundRadius;
                     ideal = ClampToBounds(raw, minX, maxX, minY, maxY);
+                    break;
+                }
+
+                case WaveSpawnPattern.Center:
+                {
+                    if (totalInWave <= 1 || index == 0)
+                    {
+                        ideal = b.center;
+                    }
+                    else
+                    {
+                        float angle = (Mathf.PI * 2f * (index - 1)) / Mathf.Max(1, totalInWave - 1);
+                        Vector2 raw = (Vector2)b.center + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * 1.8f;
+                        ideal = ClampToBounds(raw, minX, maxX, minY, maxY);
+                    }
                     break;
                 }
             }

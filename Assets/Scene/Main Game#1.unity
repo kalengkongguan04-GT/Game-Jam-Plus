@@ -377,7 +377,7 @@ Transform:
   m_GameObject: {fileID: 121902299}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 3.5, z: 0}
+  m_LocalPosition: {x: 0, y: 3.25, z: 0}
   m_LocalScale: {x: 3.1007752, y: 0.3488372, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -399,7 +399,7 @@ PrefabInstance:
     - target: {fileID: 2167961399502113518, guid: 9f8f35418d5db7c47b497e70724ada95,
         type: 3}
       propertyPath: godMode
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2167961399502113518, guid: 9f8f35418d5db7c47b497e70724ada95,
         type: 3}
@@ -1417,7 +1417,7 @@ Transform:
   m_GameObject: {fileID: 604578699}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: -4.5, z: 0}
+  m_LocalPosition: {x: 0, y: -3.75, z: 0}
   m_LocalScale: {x: 3.1007752, y: 0.3488372, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1460,7 +1460,7 @@ MonoBehaviour:
   autoDetectManualEnemies: 1
   barriers:
   - {fileID: 121902299}
-  entryMargin: 1.2
+  entryMargin: 1.8
   useCountdown: 0
   countdownSeconds: 60
   onLock:
@@ -1524,7 +1524,7 @@ BoxCollider2D:
     adaptiveTiling: 0
   m_AutoTiling: 0
   serializedVersion: 2
-  m_Size: {x: 12, y: 6}
+  m_Size: {x: 12, y: 7.5}
   m_EdgeRadius: 0
 --- !u!4 &675567083
 Transform:
@@ -1535,7 +1535,7 @@ Transform:
   m_GameObject: {fileID: 675567080}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 123, y: 29, z: 0}
+  m_LocalPosition: {x: 123, y: 29.25, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -2524,7 +2524,7 @@ PrefabInstance:
     - target: {fileID: 6623734381896718226, guid: e17eeddda52244448bd71ef8c68f64e0,
         type: 3}
       propertyPath: m_LocalPosition.y
-      value: 35.38379
+      value: 34.88379
       objectReference: {fileID: 0}
     - target: {fileID: 6623734381896718226, guid: e17eeddda52244448bd71ef8c68f64e0,
         type: 3}
@@ -2589,7 +2589,7 @@ Transform:
   m_GameObject: {fileID: 1192339484}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 94.515305, y: 26.383791, z: 0.091843136}
+  m_LocalPosition: {x: 94.515305, y: 25.883791, z: 0.091843136}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -27526,7 +27526,7 @@ Transform:
   m_GameObject: {fileID: 1421975077}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 3.5, z: 0}
+  m_LocalPosition: {x: 0, y: 3.75, z: 0}
   m_LocalScale: {x: 3.1007752, y: 0.3488372, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -27656,7 +27656,7 @@ Transform:
   m_GameObject: {fileID: 1579186972}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: -4.5, z: 0}
+  m_LocalPosition: {x: 0, y: -4.25, z: 0}
   m_LocalScale: {x: 3.1007752, y: 0.3488372, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -27784,7 +27784,7 @@ MonoBehaviour:
   barriers:
   - {fileID: 1421975077}
   - {fileID: 1579186972}
-  entryMargin: 1.2
+  entryMargin: 2
   useCountdown: 0
   countdownSeconds: 60
   onLock:
@@ -27836,7 +27836,7 @@ BoxCollider2D:
     adaptiveTiling: 0
   m_AutoTiling: 0
   serializedVersion: 2
-  m_Size: {x: 12, y: 6}
+  m_Size: {x: 12, y: 8.5}
   m_EdgeRadius: 0
 --- !u!4 &1647750543
 Transform:
@@ -27847,7 +27847,7 @@ Transform:
   m_GameObject: {fileID: 1647750540}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 123, y: 38, z: 0}
+  m_LocalPosition: {x: 123, y: 37.75, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -28148,7 +28148,7 @@ MonoBehaviour:
   autoDetectManualEnemies: 1
   barriers:
   - {fileID: 604578699}
-  entryMargin: 1.2
+  entryMargin: 1.6
   useCountdown: 0
   countdownSeconds: 60
   onLock:
@@ -28200,7 +28200,7 @@ BoxCollider2D:
     adaptiveTiling: 0
   m_AutoTiling: 0
   serializedVersion: 2
-  m_Size: {x: 12, y: 6}
+  m_Size: {x: 12, y: 7.5}
   m_EdgeRadius: 0
 --- !u!4 &1929685677
 Transform:
@@ -28211,7 +28211,7 @@ Transform:
   m_GameObject: {fileID: 1929685674}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 123, y: 47, z: 0}
+  m_LocalPosition: {x: 123, y: 46.25, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:

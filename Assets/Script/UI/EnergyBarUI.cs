@@ -17,9 +17,41 @@ namespace Cainos.PixelArtTopDown_Basic
             slider.maxValue = 1f;
         }
 
-        private void OnEnable()  { if (energy != null) energy.OnEnergyChanged += Refresh; }
-        private void OnDisable() { if (energy != null) energy.OnEnergyChanged -= Refresh; }
+        private void OnEnable()
+        {
+            BindEnergy();
+        }
 
-        private void Refresh(float current, float max) => slider.value = current / max;
+        private void Start()
+        {
+            BindEnergy();
+        }
+
+        private void OnDisable()
+        {
+            if (energy != null) energy.OnEnergyChanged -= Refresh;
+        }
+
+        private void BindEnergy()
+        {
+            if (energy == null)
+            {
+                var p = GameObject.FindGameObjectWithTag("Player");
+                if (p != null) energy = p.GetComponent<PlayerEnergy>();
+                if (energy == null) energy = FindObjectOfType<PlayerEnergy>();
+            }
+
+            if (energy == null || slider == null) return;
+
+            energy.OnEnergyChanged -= Refresh;
+            energy.OnEnergyChanged += Refresh;
+            Refresh(energy.Current, energy.maxEnergy);
+        }
+
+        private void Refresh(float current, float max)
+        {
+            if (slider == null) return;
+            slider.value = max > 0f ? current / max : 0f;
+        }
     }
 }
