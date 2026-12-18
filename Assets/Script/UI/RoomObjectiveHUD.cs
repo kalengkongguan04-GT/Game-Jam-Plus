@@ -17,8 +17,8 @@ namespace Cainos.PixelArtTopDown_Basic
         public static RoomObjectiveHUD Instance { get; private set; }
 
         [Header("Timer (Atas-Tengah)")]
-        [SerializeField] private bool showTimer = true;
-        [SerializeField] private StageTimerMode timerMode = StageTimerMode.Stopwatch;
+        [SerializeField] private bool showTimer = false;
+        [SerializeField] private StageTimerMode timerMode = StageTimerMode.Countdown;
         [SerializeField] private float countdownSeconds = 90f;
         [SerializeField] private bool killPlayerOnTimeout = true;
         [SerializeField] private int baseScore = 1000;
@@ -26,12 +26,12 @@ namespace Cainos.PixelArtTopDown_Basic
         [SerializeField] private int minScore = 100;
         [SerializeField] private bool showLiveScoreInStopwatch = false;
         [SerializeField] private Vector2 timerOffset = new Vector2(0f, -18f);
-        [SerializeField] private Vector2 timerSize = new Vector2(150f, 38f);
+        [SerializeField] private Vector2 timerSize = new Vector2(135f, 38f);
         [SerializeField] private Color timerWarningColor = new Color(1f, 0.35f, 0.32f, 1f);
 
         [Header("UI Enemy Count (Atas-Tengah)")]
         [SerializeField] private Vector2 panelOffset = new Vector2(0f, -62f);
-        [SerializeField] private Vector2 panelSize = new Vector2(180f, 40f);
+        [SerializeField] private Vector2 panelSize = new Vector2(210f, 40f);
         [SerializeField] private Color panelBgColor = new Color(0.06f, 0.08f, 0.11f, 0.72f);
         [SerializeField] private float fadeSpeed = 8f;
         [Tooltip("Jika scene tidak memakai RoomLockdown/EnemySpawner sama sekali, hitung semua musuh & boss aktif di scene.")]
@@ -108,6 +108,7 @@ namespace Cainos.PixelArtTopDown_Basic
             RemainingSeconds = Mathf.Max(1f, countdownSeconds);
             TimerStopped = false;
             timeoutTriggered = false;
+            // AudioManager.Instance?.SetRushMode(false);
         }
 
         private void Update()
@@ -187,9 +188,12 @@ namespace Cainos.PixelArtTopDown_Basic
                 else
                 {
                     RemainingSeconds = Mathf.Max(0f, RemainingSeconds - Time.deltaTime);
+                    // AudioManager.Instance?.SetRushMode(RemainingSeconds > 0f && RemainingSeconds <= 30f);
+
                     if (RemainingSeconds <= 0f && !timeoutTriggered)
                     {
                         timeoutTriggered = true;
+                        // AudioManager.Instance?.SetRushMode(false);
                         if (killPlayerOnTimeout && playerDeath != null)
                             playerDeath.Die();
                     }
@@ -233,6 +237,8 @@ namespace Cainos.PixelArtTopDown_Basic
 
         private void UpdateRoomState()
         {
+            if (counterText == null) return;
+
             bool hasRoomsInScene = RoomLockdown.All.Count > 0 || EnemySpawner.All.Count > 0;
 
             if (hasRoomsInScene)
@@ -606,14 +612,14 @@ namespace Cainos.PixelArtTopDown_Basic
 
             // 1. Timer Panel
             Vector2 tSize = showLiveScoreInStopwatch && timerMode == StageTimerMode.Stopwatch
-                ? new Vector2(Mathf.Max(timerSize.x, 210f), timerSize.y)
+                ? new Vector2(Mathf.Max(timerSize.x, 195f), timerSize.y)
                 : timerSize;
-            BuildTopCenterBox(uiParent, "StageTimerPanel", timerOffset, tSize, 22f, out timerGroup, out timerText);
+            BuildTopCenterBox(uiParent, "StageTimerPanel", timerOffset, tSize, 18f, out timerGroup, out timerText);
             timerGroup.alpha = showTimer ? 1f : 0f;
 
             // 2. Enemy Count Panel (tepat di bawah Timer jika Timer aktif)
-            Vector2 countPos = showTimer ? panelOffset : new Vector2(panelOffset.x, -22f);
-            BuildTopCenterBox(uiParent, "RoomObjectivePanel", countPos, panelSize, 20f, out panelGroup, out counterText);
+            Vector2 countPos = showTimer ? panelOffset : new Vector2(panelOffset.x, -24f);
+            BuildTopCenterBox(uiParent, "RoomObjectivePanel", countPos, panelSize, 18f, out panelGroup, out counterText);
         }
 
         private void BuildTopCenterBox(
@@ -656,8 +662,8 @@ namespace Cainos.PixelArtTopDown_Basic
             var tr = label.rectTransform;
             tr.anchorMin = Vector2.zero;
             tr.anchorMax = Vector2.one;
-            tr.offsetMin = new Vector2(10f, 4f);
-            tr.offsetMax = new Vector2(-10f, -4f);
+            tr.offsetMin = new Vector2(12f, 5f);
+            tr.offsetMax = new Vector2(-12f, -5f);
         }
 
         // ---------- Panah Kecil Melayang di Dunia ----------

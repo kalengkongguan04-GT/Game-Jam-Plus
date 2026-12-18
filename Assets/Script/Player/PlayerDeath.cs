@@ -22,8 +22,8 @@ namespace Cainos.PixelArtTopDown_Basic
         public Color damageFlashColor = new Color(1f, 0.35f, 0.35f, 1f);
 
         [Header("Tampilan HP Bar (Saat Sistem HP Aktif)")]
-        public Vector2 hpBarOffset = new Vector2(165f, -124f);
-        public Vector2 hpBarSize = new Vector2(260f, 26f);
+        public Vector2 hpBarOffset = new Vector2(138.8f, -115f);
+        public Vector2 hpBarSize = new Vector2(240f, 22f);
         public Color hpBarColor = new Color(0.92f, 0.24f, 0.28f, 1f);
         public Color hpTrailColor = new Color(1f, 0.72f, 0.4f, 0.9f);
 
@@ -204,9 +204,11 @@ namespace Cainos.PixelArtTopDown_Basic
             hitFlashRoutine = null;
         }
 
-        public void Die()
+        public void Die() => Die(false);
+
+        public void Die(bool ignoreGodMode)
         {
-            if (IsDead || godMode) return;
+            if (IsDead || (godMode && !ignoreGodMode)) return;
             if (useHealthSystem)
             {
                 CurrentHp = 0;
@@ -282,24 +284,63 @@ namespace Cainos.PixelArtTopDown_Basic
         // ---------- HP Bar UI (Terintegrasi dengan Toggle useHealthSystem) ----------
         private void BuildHealthBarUI()
         {
-            hpCanvasGo = new GameObject("PlayerHealthCanvas");
-            var canvas = hpCanvasGo.AddComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 50;
+            Transform parentTransform = null;
+            Vector2 anchorMin = new Vector2(0f, 1f);
+            Vector2 anchorMax = new Vector2(0f, 1f);
+            Vector2 pivot = new Vector2(0.5f, 0.5f);
+            Vector2 targetPos = hpBarOffset;
+            Vector2 targetSize = hpBarSize;
 
-            var scaler = hpCanvasGo.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1920f, 1080f);
-            scaler.matchWidthOrHeight = 0.5f;
+            // Jika EnergyBarUI (Mana) aktif di scene, sejajarkan HP Bar tepat di bawahnya dengan lebar yang sama
+            var energyBar = FindObjectOfType<EnergyBarUI>();
+            if (energyBar != null && energyBar.gameObject.activeInHierarchy)
+            {
+                var manaRect = energyBar.GetComponent<RectTransform>();
+                var parentCanvas = energyBar.GetComponentInParent<Canvas>();
+                if (manaRect != null && parentCanvas != null)
+                {
+                    parentTransform = manaRect.parent != null ? manaRect.parent : parentCanvas.transform;
+                    anchorMin = manaRect.anchorMin;
+                    anchorMax = manaRect.anchorMax;
+                    pivot = manaRect.pivot;
+
+                    float effectiveWidth = manaRect.rect.width > 0f
+                        ? manaRect.rect.width * Mathf.Abs(manaRect.localScale.x)
+                        : manaRect.sizeDelta.x * Mathf.Abs(manaRect.localScale.x);
+                    if (effectiveWidth <= 10f) effectiveWidth = hpBarSize.x;
+
+                    float visualHeight = manaRect.rect.height > 0f
+                        ? manaRect.rect.height * Mathf.Abs(manaRect.localScale.y)
+                        : manaRect.sizeDelta.y * Mathf.Abs(manaRect.localScale.y);
+                    float yGap = Mathf.Clamp(visualHeight * 0.45f, 36f, 48f);
+
+                    targetPos = new Vector2(manaRect.anchoredPosition.x, manaRect.anchoredPosition.y - yGap);
+                    targetSize = new Vector2(effectiveWidth, hpBarSize.y);
+                }
+            }
+
+            if (parentTransform == null)
+            {
+                hpCanvasGo = new GameObject("PlayerHealthCanvas");
+                var canvas = hpCanvasGo.AddComponent<Canvas>();
+                canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+                canvas.sortingOrder = 50;
+
+                var scaler = hpCanvasGo.AddComponent<CanvasScaler>();
+                scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+                scaler.referenceResolution = new Vector2(1920f, 1080f);
+                scaler.matchWidthOrHeight = 0.5f;
+                parentTransform = hpCanvasGo.transform;
+            }
 
             var barRoot = new GameObject("PlayerHealthBar");
-            barRoot.transform.SetParent(hpCanvasGo.transform, false);
+            barRoot.transform.SetParent(parentTransform, false);
             var rect = barRoot.AddComponent<RectTransform>();
-            rect.anchorMin = new Vector2(0f, 1f);
-            rect.anchorMax = new Vector2(0f, 1f);
-            rect.pivot = new Vector2(0f, 1f);
-            rect.anchoredPosition = hpBarOffset;
-            rect.sizeDelta = hpBarSize;
+            rect.anchorMin = anchorMin;
+            rect.anchorMax = anchorMax;
+            rect.pivot = pivot;
+            rect.anchoredPosition = targetPos;
+            rect.sizeDelta = targetSize;
 
             var bg = barRoot.AddComponent<Image>();
             bg.color = new Color(0.06f, 0.08f, 0.11f, 0.85f);
@@ -316,7 +357,7 @@ namespace Cainos.PixelArtTopDown_Basic
             var txtGo = new GameObject("Label");
             txtGo.transform.SetParent(rect, false);
             hpLabelText = txtGo.AddComponent<TextMeshProUGUI>();
-            hpLabelText.fontSize = 16f;
+            hpLabelText.fontSize = 14f;
             hpLabelText.fontStyle = FontStyles.Bold;
             hpLabelText.color = Color.white;
             hpLabelText.alignment = TextAlignmentOptions.Center;
