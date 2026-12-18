@@ -29,6 +29,12 @@ namespace Cainos.PixelArtTopDown_Basic
         [Tooltip("Player baru dikunci kalau sudah masuk sejauh ini dari tepi area, supaya gerbang tidak menutup tepat di atas player.")]
         public float entryMargin = 1.5f;
 
+        [Header("Timer Ruangan (Level 2 & 3)")]
+        [Tooltip("Aktifkan countdown khusus ruangan ini (cocok untuk Level 2 & 3 dengan 1 scene = banyak stage).")]
+        public bool useCountdown = false;
+        [Tooltip("Durasi countdown ruangan ini dalam detik (misal Level 2: 50/55/60, Level 3: 75/110).")]
+        public float countdownSeconds = 60f;
+
         [Header("Event (SFX, efek, dll)")]
         public UnityEvent onLock;
         public UnityEvent onUnlock;
@@ -74,6 +80,9 @@ namespace Cainos.PixelArtTopDown_Basic
 
         public bool HasAnyRemainingEnemies()
         {
+            for (int i = 0; i < spawners.Count; i++)
+                if (spawners[i] != null && !spawners[i].IsCleared) return true;
+
             GetEnemyCounts(out int remaining, out _);
             return remaining > 0;
         }

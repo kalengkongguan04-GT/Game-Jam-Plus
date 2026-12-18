@@ -18,7 +18,6 @@ namespace Cainos.PixelArtTopDown_Basic
         private Image fillImage;
         private Image trailImage;
         private TMP_Text labelText;
-        private BossAI trackedBoss;
         private float targetFill = 1f;
         private float targetAlpha;
 
@@ -38,18 +37,29 @@ namespace Cainos.PixelArtTopDown_Basic
                 return;
             }
 
-            if (trackedBoss == null || trackedBoss.IsDead)
+            int activeCount = 0;
+            int totalCur = 0;
+            int totalMax = 0;
+            bool anyEngaged = false;
+
+            for (int i = 0; i < BossAI.All.Count; i++)
             {
-                trackedBoss = BossAI.ActiveBoss;
+                var b = BossAI.All[i];
+                if (b == null || b.IsDead) continue;
+
+                activeCount++;
+                totalCur += b.CurrentHp;
+                totalMax += Mathf.Max(1, b.MaxHp);
+                if (b.IsChasing || b.CurrentHp < b.MaxHp) anyEngaged = true;
             }
 
-            if (trackedBoss != null && !trackedBoss.IsDead && (trackedBoss.IsChasing || trackedBoss.CurrentHp < trackedBoss.MaxHp))
+            if (activeCount > 0 && anyEngaged)
             {
                 targetAlpha = 1f;
-                int cur = trackedBoss.CurrentHp;
-                int max = Mathf.Max(1, trackedBoss.MaxHp);
-                targetFill = Mathf.Clamp01((float)cur / max);
-                labelText.text = $"{bossTitle}  {cur} / {max}";
+                int max = Mathf.Max(1, totalMax);
+                targetFill = Mathf.Clamp01((float)totalCur / max);
+                string title = activeCount > 1 ? $"{bossTitle} x{activeCount}" : bossTitle;
+                labelText.text = $"{title}  {totalCur} / {max}";
             }
             else
             {

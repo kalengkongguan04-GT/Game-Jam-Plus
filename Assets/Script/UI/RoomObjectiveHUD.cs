@@ -76,6 +76,10 @@ namespace Cainos.PixelArtTopDown_Basic
         private bool timeoutTriggered;
         private bool wasPlayerDead;
 
+        private bool roomCountdownActive;
+        private float roomCountdownRemaining;
+        private bool roomTimeoutTriggered;
+
         private void Awake()
         {
             Instance = this;
@@ -136,8 +140,8 @@ namespace Cainos.PixelArtTopDown_Basic
                 return;
             }
 
-            UpdateTimer();
             UpdateRoomState();
+            UpdateTimer();
             UpdateAlpha();
             UpdateFloatingArrow();
         }
@@ -166,7 +170,17 @@ namespace Cainos.PixelArtTopDown_Basic
 
             if (!TimerStopped)
             {
-                if (timerMode == StageTimerMode.Stopwatch)
+                if (roomCountdownActive)
+                {
+                    roomCountdownRemaining = Mathf.Max(0f, roomCountdownRemaining - Time.deltaTime);
+                    if (roomCountdownRemaining <= 0f && !roomTimeoutTriggered)
+                    {
+                        roomTimeoutTriggered = true;
+                        if (killPlayerOnTimeout && playerDeath != null)
+                            playerDeath.Die();
+                    }
+                }
+                else if (timerMode == StageTimerMode.Stopwatch)
                 {
                     ElapsedSeconds += Time.deltaTime;
                 }
@@ -184,7 +198,12 @@ namespace Cainos.PixelArtTopDown_Basic
 
             if (timerText == null) return;
 
-            if (timerMode == StageTimerMode.Stopwatch)
+            if (roomCountdownActive)
+            {
+                timerText.text = FormatTime(roomCountdownRemaining);
+                timerText.color = roomCountdownRemaining <= 15f ? timerWarningColor : Color.white;
+            }
+            else if (timerMode == StageTimerMode.Stopwatch)
             {
                 string timeStr = FormatTime(ElapsedSeconds);
                 timerText.text = showLiveScoreInStopwatch ? $"{timeStr}  |  {CurrentScore}" : timeStr;
@@ -246,7 +265,9 @@ namespace Cainos.PixelArtTopDown_Basic
 
                     showingExitArrow = false;
                     targetAlpha = 1f;
-                    counterText.text = $"Musuh: {remaining} / {Mathf.Max(1, total)}";
+                    counterText.text = IsCurrentRoomEscalatingHorde()
+                        ? $"Gerombolan: {remaining}"
+                        : $"Musuh: {remaining} / {Mathf.Max(1, total)}";
                 }
                 else
                 {
@@ -405,6 +426,25 @@ namespace Cainos.PixelArtTopDown_Basic
             showingExitArrow = false;
             activeLockdown = rl;
             activeSpawner = sp;
+
+            if (rl != null && rl.useCountdown)
+            {
+                roomCountdownActive = true;
+                roomCountdownRemaining = Mathf.Max(1f, rl.countdownSeconds);
+                roomTimeoutTriggered = false;
+            }
+        }
+
+        private bool IsCurrentRoomEscalatingHorde()
+        {
+            if (activeSpawner != null && activeSpawner.escalatingHorde) return true;
+            if (activeLockdown == null) return false;
+            for (int i = 0; i < activeLockdown.spawners.Count; i++)
+            {
+                var sp = activeLockdown.spawners[i];
+                if (sp != null && sp.escalatingHorde && !sp.IsCleared) return true;
+            }
+            return false;
         }
 
         private void GetCurrentCounts(out int remaining, out int total)
@@ -430,6 +470,9 @@ namespace Cainos.PixelArtTopDown_Basic
         {
             activeLockdown = null;
             activeSpawner = null;
+            roomCountdownActive = false;
+            roomCountdownRemaining = 0f;
+            roomTimeoutTriggered = false;
         }
 
         private void ResetAll()
