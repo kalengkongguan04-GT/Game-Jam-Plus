@@ -1198,6 +1198,10 @@ MonoBehaviour:
   mainMenuButton: {fileID: 7068936190465089972}
   mainMenuSceneName: MainMenu
   pauseAudioToo: 0
+  showControlsGuide: 1
+  moveGuideSprite: {fileID: 21300000, guid: 25fa2dbdede07194cbddcb1b4bf3ee1f, type: 3}
+  combatGuideSprite: {fileID: 21300000, guid: 3968bd20d0d70a04b9a3cd4008a481dc, type: 3}
+  dashGuideSprite: {fileID: 21300000, guid: e73d393b6c210694c9c09c863f9da1d9, type: 3}
 --- !u!1 &7013153194303331691
 GameObject:
   m_ObjectHideFlags: 0

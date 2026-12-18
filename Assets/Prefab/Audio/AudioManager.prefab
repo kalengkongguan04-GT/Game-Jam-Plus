@@ -45,6 +45,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   menuMusic: {fileID: 0}
+  rushMusic: {fileID: 8300000, guid: 89e3a218e4ffc754c97a63f195d554ac, type: 3}
   musicVolume: 0.6
   stopMusicOnSceneChange: 1
   fadeOutTime: 0.8

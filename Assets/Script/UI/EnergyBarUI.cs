@@ -8,18 +8,46 @@ namespace Cainos.PixelArtTopDown_Basic
     public class EnergyBarUI : MonoBehaviour
     {
         public PlayerEnergy energy;
+        [Header("Feedback Energi Kurang")]
+        public Color lowEnergyFlashColor = new Color(1f, 0.25f, 0.25f, 1f);
+        public float shakeMagnitude = 6f;
+        public float shakeDuration = 0.24f;
+
         private Slider slider;
+        private RectTransform rectTransform;
+        private Image fillImage;
+        private Color baseFillColor = Color.white;
+        private Vector2 baseAnchoredPos;
+        private bool hasBasePos;
+        private float feedbackRemaining;
 
         private void Awake()
         {
             slider = GetComponent<Slider>();
+            rectTransform = GetComponent<RectTransform>();
             slider.minValue = 0f;
             slider.maxValue = 1f;
+            CacheFillImage();
+            if (rectTransform != null)
+            {
+                baseAnchoredPos = rectTransform.anchoredPosition;
+                hasBasePos = true;
+            }
+        }
+
+        private void CacheFillImage()
+        {
+            if (slider != null && slider.fillRect != null)
+            {
+                fillImage = slider.fillRect.GetComponent<Image>();
+                if (fillImage != null) baseFillColor = fillImage.color;
+            }
         }
 
         private void OnEnable()
         {
             BindEnergy();
+            SkillSounds.OnLowEnergyPlayed += HandleLowEnergyFeedback;
         }
 
         private void Start()
@@ -29,7 +57,49 @@ namespace Cainos.PixelArtTopDown_Basic
 
         private void OnDisable()
         {
+            SkillSounds.OnLowEnergyPlayed -= HandleLowEnergyFeedback;
             if (energy != null) energy.OnEnergyChanged -= Refresh;
+            feedbackRemaining = 0f;
+            if (rectTransform != null && hasBasePos) rectTransform.anchoredPosition = baseAnchoredPos;
+            if (fillImage != null) fillImage.color = baseFillColor;
+        }
+
+        private void HandleLowEnergyFeedback()
+        {
+            if (!gameObject.activeInHierarchy || shakeDuration <= 0f) return;
+            if (fillImage == null) CacheFillImage();
+            if (rectTransform != null && !hasBasePos)
+            {
+                baseAnchoredPos = rectTransform.anchoredPosition;
+                hasBasePos = true;
+            }
+            feedbackRemaining = shakeDuration;
+        }
+
+        private void Update()
+        {
+            if (feedbackRemaining <= 0f) return;
+
+            feedbackRemaining = Mathf.Max(0f, feedbackRemaining - Time.unscaledDeltaTime);
+            float k = shakeDuration > 0f ? Mathf.Clamp01(feedbackRemaining / shakeDuration) : 0f;
+
+            if (rectTransform != null && hasBasePos)
+            {
+                float x = Mathf.Sin(Time.unscaledTime * 55f) * shakeMagnitude * k;
+                float y = Mathf.Cos(Time.unscaledTime * 42f) * (shakeMagnitude * 0.35f) * k;
+                rectTransform.anchoredPosition = baseAnchoredPos + new Vector2(x, y);
+            }
+
+            if (fillImage != null)
+            {
+                fillImage.color = Color.Lerp(baseFillColor, lowEnergyFlashColor, k);
+            }
+
+            if (feedbackRemaining <= 0f)
+            {
+                if (rectTransform != null && hasBasePos) rectTransform.anchoredPosition = baseAnchoredPos;
+                if (fillImage != null) fillImage.color = baseFillColor;
+            }
         }
 
         private void BindEnergy()

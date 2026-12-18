@@ -415,21 +415,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: ===Player Component===
       objectReference: {fileID: 0}
-    - target: {fileID: 2167961399502113518, guid: 9f8f35418d5db7c47b497e70724ada95,
-        type: 3}
-      propertyPath: godMode
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2167961399502113518, guid: 9f8f35418d5db7c47b497e70724ada95,
-        type: 3}
-      propertyPath: useHealthSystem
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 2515297337423553842, guid: 9f8f35418d5db7c47b497e70724ada95,
-        type: 3}
-      propertyPath: infinite
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 4419677960316258661, guid: 9f8f35418d5db7c47b497e70724ada95,
         type: 3}
       propertyPath: canDash
@@ -440,46 +425,6 @@ PrefabInstance:
       propertyPath: laserLine
       value: 
       objectReference: {fileID: 470515522}
-    - target: {fileID: 4419677960316258661, guid: 9f8f35418d5db7c47b497e70724ada95,
-        type: 3}
-      propertyPath: laserRange
-      value: 8
-      objectReference: {fileID: 0}
-    - target: {fileID: 4419677960316258661, guid: 9f8f35418d5db7c47b497e70724ada95,
-        type: 3}
-      propertyPath: laserWidth
-      value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 4419677960316258661, guid: 9f8f35418d5db7c47b497e70724ada95,
-        type: 3}
-      propertyPath: dashDistance
-      value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 4419677960316258661, guid: 9f8f35418d5db7c47b497e70724ada95,
-        type: 3}
-      propertyPath: chargeEffectOffset
-      value: 0.5
-      objectReference: {fileID: 0}
-    - target: {fileID: 4419677960316258661, guid: 9f8f35418d5db7c47b497e70724ada95,
-        type: 3}
-      propertyPath: chargeEffectMaxScale
-      value: 1.3
-      objectReference: {fileID: 0}
-    - target: {fileID: 6126288502383806340, guid: 9f8f35418d5db7c47b497e70724ada95,
-        type: 3}
-      propertyPath: m_BackGroundColor.b
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6126288502383806340, guid: 9f8f35418d5db7c47b497e70724ada95,
-        type: 3}
-      propertyPath: m_BackGroundColor.g
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6126288502383806340, guid: 9f8f35418d5db7c47b497e70724ada95,
-        type: 3}
-      propertyPath: m_BackGroundColor.r
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 6174888260186838376, guid: 9f8f35418d5db7c47b497e70724ada95,
         type: 3}
       propertyPath: m_LocalPosition.x
@@ -528,31 +473,6 @@ PrefabInstance:
     - target: {fileID: 6174888260186838376, guid: 9f8f35418d5db7c47b497e70724ada95,
         type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7393416409155724460, guid: 9f8f35418d5db7c47b497e70724ada95,
-        type: 3}
-      propertyPath: m_LocalScale.x
-      value: 1.4508
-      objectReference: {fileID: 0}
-    - target: {fileID: 7393416409155724460, guid: 9f8f35418d5db7c47b497e70724ada95,
-        type: 3}
-      propertyPath: m_LocalScale.y
-      value: 1.4508
-      objectReference: {fileID: 0}
-    - target: {fileID: 7393416409155724460, guid: 9f8f35418d5db7c47b497e70724ada95,
-        type: 3}
-      propertyPath: m_LocalScale.z
-      value: 1.4508
-      objectReference: {fileID: 0}
-    - target: {fileID: 8291722329890013858, guid: 9f8f35418d5db7c47b497e70724ada95,
-        type: 3}
-      propertyPath: hideCursor
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8291722329890013858, guid: 9f8f35418d5db7c47b497e70724ada95,
-        type: 3}
-      propertyPath: confineCursorToWindow
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
@@ -1813,8 +1733,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 56a6979002b13484596cfb49bf02d39f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  showTimer: 1
+  showTimer: 0
   timerMode: 1
+  perRoomCountdownOnly: 1
   countdownSeconds: 120
   killPlayerOnTimeout: 1
   baseScore: 1000
@@ -1824,6 +1745,7 @@ MonoBehaviour:
   timerOffset: {x: 0, y: -18}
   timerSize: {x: 150, y: 38}
   timerWarningColor: {r: 1, g: 0.35, b: 0.32, a: 1}
+  rushBgmThresholdSeconds: 10
   panelOffset: {x: 0, y: -62}
   panelSize: {x: 180, y: 40}
   panelBgColor: {r: 0.06, g: 0.08, b: 0.11, a: 0.72}
@@ -1920,6 +1842,7 @@ MonoBehaviour:
   accelerateWhenLowAlive: 1
   earlyTriggerAliveThreshold: 1
   waveStartDelay: 0.5
+  waveTelegraphDuration: 0.42
   wallInset: 0.75
   surroundRadius: 2.5
   escalatingHorde: 0
@@ -2286,6 +2209,21 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4304204615395802247, guid: e17eeddda52244448bd71ef8c68f64e0,
         type: 3}
+      propertyPath: waves.Array.data[0].label
+      value: 'Wave 1: 3K Corner (tunggu habis)'
+      objectReference: {fileID: 0}
+    - target: {fileID: 4304204615395802247, guid: e17eeddda52244448bd71ef8c68f64e0,
+        type: 3}
+      propertyPath: waves.Array.data[1].label
+      value: 'Wave 2: 2K Side (tunggu habis)'
+      objectReference: {fileID: 0}
+    - target: {fileID: 4304204615395802247, guid: e17eeddda52244448bd71ef8c68f64e0,
+        type: 3}
+      propertyPath: waves.Array.data[2].label
+      value: 'Wave 3: 5K Surround (tunggu habis)'
+      objectReference: {fileID: 0}
+    - target: {fileID: 4304204615395802247, guid: e17eeddda52244448bd71ef8c68f64e0,
+        type: 3}
       propertyPath: enemies.Array.data[0].label
       value: Enemy Range - 100%
       objectReference: {fileID: 0}
@@ -2545,17 +2483,17 @@ PrefabInstance:
     - target: {fileID: 5435886860005862934, guid: e17eeddda52244448bd71ef8c68f64e0,
         type: 3}
       propertyPath: waves.Array.data[0].label
-      value: 
+      value: 'Wave 1: 2K Side (tunggu habis)'
       objectReference: {fileID: 0}
     - target: {fileID: 5435886860005862934, guid: e17eeddda52244448bd71ef8c68f64e0,
         type: 3}
       propertyPath: waves.Array.data[1].label
-      value: 
+      value: 'Wave 2: 3K Pincer (tunggu habis)'
       objectReference: {fileID: 0}
     - target: {fileID: 5435886860005862934, guid: e17eeddda52244448bd71ef8c68f64e0,
         type: 3}
       propertyPath: waves.Array.data[2].label
-      value: 
+      value: 'Wave 3: 3K Random (tunggu habis)'
       objectReference: {fileID: 0}
     - target: {fileID: 5435886860005862934, guid: e17eeddda52244448bd71ef8c68f64e0,
         type: 3}
@@ -27902,13 +27840,13 @@ PrefabInstance:
     - target: {fileID: 6018309927038698753, guid: 0af6d9ea3b9997e40b5d29ebf2d594cd,
         type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6234843965627607825, guid: 0af6d9ea3b9997e40b5d29ebf2d594cd,
         type: 3}
       propertyPath: music
       value: 
-      objectReference: {fileID: 8300000, guid: 0f0a1cc2907060b4495d073ba7ae3990, type: 3}
+      objectReference: {fileID: 8300000, guid: 4d7e304941401174d83edba63ea1c995, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -29589,6 +29527,9 @@ MonoBehaviour:
   bubbleBgColor: {r: 0.11, g: 0.12, b: 0.16, a: 0.94}
   bubbleBorderColor: {r: 0.55, g: 0.62, b: 0.75, a: 0.45}
   badgeBgColor: {r: 0.08, g: 0.22, b: 0.52, a: 1}
+  enableTypewriter: 1
+  charsPerSecond: 52
+  highlightKeywords: 1
 --- !u!1 &9200000010
 GameObject:
   m_ObjectHideFlags: 0
@@ -29634,19 +29575,23 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   guiderText: 
+  guiderImage: {fileID: 0}
   sequence:
-  - text: Welcome to your first mission.
+  - text: Welcome to your first mission. Defeat all enemies to unlock each room.
     duration: 5
     untilStageCleared: 0
     hideOnCombatRoomTrigger: 0
-  - text: First, let's check what your suit can do.
-    duration: 5
+    image: {fileID: 0}
+  - text: Move with WASD. (Press ESC anytime to view the controls guide)
+    duration: 7
     untilStageCleared: 0
     hideOnCombatRoomTrigger: 0
-  - text: WASD to move, left-click to shoot, and right-click to shield.
+    image: {fileID: 21300000, guid: 25fa2dbdede07194cbddcb1b4bf3ee1f, type: 3}
+  - text: Left-Click to fire Laser and Right-Click to raise Shield!
     duration: 15
     untilStageCleared: 1
     hideOnCombatRoomTrigger: 0
+    image: {fileID: 21300000, guid: 3968bd20d0d70a04b9a3cd4008a481dc, type: 3}
   targetRoom: {fileID: 1929685675}
   displayDuration: 15
   hideOnCombatRoomTrigger: 1
@@ -29749,6 +29694,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   guiderText: No time to waste. Take them all out!
+  guiderImage: {fileID: 0}
   sequence: []
   targetRoom: {fileID: 1647750541}
   displayDuration: 8
@@ -29852,6 +29798,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   guiderText: Watch out, a new monster!
+  guiderImage: {fileID: 0}
   sequence: []
   targetRoom: {fileID: 675567081}
   displayDuration: 8
@@ -29893,7 +29840,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d3c4a59f25fdd8544b8ec73dba2f29ea, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  menuMusic: {fileID: 8300000, guid: 0f0a1cc2907060b4495d073ba7ae3990, type: 3}
+  menuMusic: {fileID: 8300000, guid: 4d7e304941401174d83edba63ea1c995, type: 3}
+  rushMusic: {fileID: 8300000, guid: 89e3a218e4ffc754c97a63f195d554ac, type: 3}
   musicVolume: 0.4
   stopMusicOnSceneChange: 1
   fadeOutTime: 0.8
@@ -30028,6 +29976,21 @@ PrefabInstance:
         type: 3}
       propertyPath: m_Name
       value: Energy_UI
+      objectReference: {fileID: 0}
+    - target: {fileID: 4812591544727557758, guid: 3a6b4078f1d5d034a92cb7088084e3dc,
+        type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8952977526270452813, guid: 3a6b4078f1d5d034a92cb7088084e3dc,
+        type: 3}
+      propertyPath: showTimer
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8952977526270452813, guid: 3a6b4078f1d5d034a92cb7088084e3dc,
+        type: 3}
+      propertyPath: timerMode
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

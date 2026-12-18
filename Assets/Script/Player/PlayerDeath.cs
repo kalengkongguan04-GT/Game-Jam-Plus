@@ -40,6 +40,7 @@ namespace Cainos.PixelArtTopDown_Basic
         [Range(0f, 0.5f)] public float deathShakeIntensity = 0.22f;
         public Color deathBurstColor = new Color(1f, 0.3f, 0.3f, 1f);
         public GameObject deathEffectPrefab;
+        public AudioClip hitClip;
         public UnityEvent onPlayerDamaged;
         public UnityEvent onPlayerDeath;
 
@@ -67,6 +68,7 @@ namespace Cainos.PixelArtTopDown_Basic
         private TMP_Text hpLabelText;
         private float targetHpFill = 1f;
         private bool wasUsingHealthSystem;
+        private bool wasCriticalVignette;
         private static Sprite cachedSolidSprite;
 
         private void Awake()
@@ -103,6 +105,19 @@ namespace Cainos.PixelArtTopDown_Basic
             }
 
             SyncHealthBarState(false);
+
+            bool critical = useHealthSystem && !IsDead && CurrentHp == 1 && MaxHp > 1;
+            if (critical)
+            {
+                wasCriticalVignette = true;
+                float pulse = 0.13f + 0.09f * (0.5f + 0.5f * Mathf.Sin(Time.time * 5.5f));
+                CombatFeedback.SetPersistentVignette(pulse, new Color(0.92f, 0.12f, 0.12f, 1f));
+            }
+            else if (wasCriticalVignette)
+            {
+                wasCriticalVignette = false;
+                CombatFeedback.SetPersistentVignette(0f, Color.clear);
+            }
         }
 
         private void OnDestroy()
@@ -162,19 +177,29 @@ namespace Cainos.PixelArtTopDown_Basic
                 {
                     graceUntil = Time.time + Mathf.Max(0.1f, hitInvincibilityDuration);
                     PlayDamageFeedback();
+                    PlaySfx(hitClip);
                     onPlayerDamaged?.Invoke();
                     return true;
                 }
             }
 
+            PlaySfx(hitClip);
             Die();
             return true;
+        }
+
+        private void PlaySfx(AudioClip clip)
+        {
+            if (clip == null) return;
+            if (AudioManager.Instance != null) AudioManager.Instance.PlaySfx(clip);
+            else AudioSource.PlayClipAtPoint(clip, transform.position);
         }
 
         private void PlayDamageFeedback()
         {
             if (enableDeathEffects)
             {
+                CombatFeedback.FlashScreen(new Color(0.95f, 0.14f, 0.14f, 1f), 0.34f, 0.38f);
                 CombatFeedback.ShakeCamera(Mathf.Min(0.14f, deathShakeIntensity), 0.16f);
                 int layerId = bodySprite != null ? bodySprite.sortingLayerID : 0;
                 int order = bodySprite != null ? bodySprite.sortingOrder + 2 : 5;
@@ -274,6 +299,11 @@ namespace Cainos.PixelArtTopDown_Basic
 
         private void OnDisable()
         {
+            if (wasCriticalVignette)
+            {
+                wasCriticalVignette = false;
+                CombatFeedback.SetPersistentVignette(0f, Color.clear);
+            }
             if (bodySprite != null)
             {
                 bodySprite.color = baseSpriteColor;

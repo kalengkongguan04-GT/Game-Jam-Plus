@@ -15,6 +15,11 @@ namespace Cainos.PixelArtTopDown_Basic
         event System.Action OnDied;
     }
 
+    public interface IEnemyAttackVariant
+    {
+        int AttackVariant { get; }
+    }
+
     public enum AttackAnimStart
     {
         WindupStart,  // animasi attack mulai bersamaan dengan aba-aba (cocok kalau animasinya sudah termasuk gerak bersiap)
@@ -74,12 +79,14 @@ namespace Cainos.PixelArtTopDown_Basic
         public string directionInt = "Direction";
         public string windupTrigger = "Windup";
         public string attackTrigger = "Attack";
+        public string attackTypeInt = "AttackType";
         public string dieTrigger = "Die";
 
         private const int DirRight = 2;
         private const int DirLeft = 3;
 
         private IEnemyAnimSource ai;
+        private IEnemyAttackVariant attackVariantSource;
         private Rigidbody2D rb;
         private Transform player;
         private readonly HashSet<string> parameters = new HashSet<string>();
@@ -94,6 +101,7 @@ namespace Cainos.PixelArtTopDown_Basic
         private void Awake()
         {
             ai = GetComponent<IEnemyAnimSource>();
+            attackVariantSource = GetComponent<IEnemyAttackVariant>();
             rb = GetComponent<Rigidbody2D>();
             baseScale = transform.localScale;
             if (animator == null) animator = GetComponentInChildren<Animator>();
@@ -112,6 +120,7 @@ namespace Cainos.PixelArtTopDown_Basic
         private void OnEnable()
         {
             if (ai == null) ai = GetComponent<IEnemyAnimSource>();
+            if (attackVariantSource == null) attackVariantSource = GetComponent<IEnemyAttackVariant>();
             if (ai == null) return;
             ai.OnWindupStart += HandleWindup;
             ai.OnAttackFire += HandleFire;
@@ -191,8 +200,15 @@ namespace Cainos.PixelArtTopDown_Basic
             if (Time.time - attackStartedTime < 0.15f) return true;
             if (string.IsNullOrEmpty(attackStateName)) return ai.IsAttacking;
 
-            return animator.GetCurrentAnimatorStateInfo(0).IsName(attackStateName)
-                || (animator.IsInTransition(0) && animator.GetNextAnimatorStateInfo(0).IsName(attackStateName));
+            var curr = animator.GetCurrentAnimatorStateInfo(0);
+            if (curr.IsName(attackStateName) || curr.IsTag("Attack")) return true;
+
+            if (animator.IsInTransition(0))
+            {
+                var next = animator.GetNextAnimatorStateInfo(0);
+                if (next.IsName(attackStateName) || next.IsTag("Attack")) return true;
+            }
+            return false;
         }
 
         // ---------- Event dari EnemyAI ----------
@@ -212,6 +228,8 @@ namespace Cainos.PixelArtTopDown_Basic
             attackStartedTime = Time.time;
             runUntil = Time.time + 0.2f;
             if (animator != null) animator.speed = 1f; // animator yang beku tidak bisa pindah state
+            if (attackVariantSource != null)
+                SetInt(attackTypeInt, attackVariantSource.AttackVariant);
             SetTrigger(attackTrigger);
         }
 

@@ -167,7 +167,11 @@ namespace Cainos.PixelArtTopDown_Basic
         {
             if (laserActive) return;
             float cost = energy.maxEnergy * hitCostPercent / 100f;
-            if (!energy.TryConsume(cost)) return; // energi dipotong di awal charge
+            if (!energy.TryConsume(cost))
+            {
+                if (sounds != null) sounds.PlayLowEnergy();
+                return; // energi dipotong di awal charge
+            }
             StartCoroutine(HitRoutine());
         }
 
@@ -214,11 +218,14 @@ namespace Cainos.PixelArtTopDown_Basic
 
             if (enableGameFeel)
             {
+                SpawnSpark(origin, laserSparkColor, 5, 3.8f, 0.14f);
                 if (hitWall)
                 {
                     Vector2 wallPoint = origin + dir * effectiveRange;
                     SpawnSpark(wallPoint, laserSparkColor, 7, 4f, 0.2f);
                 }
+                if (hitCount > 0)
+                    CombatFeedback.TriggerHitStop(0.032f, 0.08f);
                 CombatFeedback.ShakeCamera(hitCount > 0 ? laserHitShakeIntensity : laserShakeIntensity, hitCount > 0 ? 0.14f : 0.09f);
             }
 
@@ -319,6 +326,9 @@ namespace Cainos.PixelArtTopDown_Basic
                     {
                         Vector2 hitPos = col.bounds.center;
                         SpawnSpark(hitPos, laserSparkColor, 10, 5.5f, 0.25f);
+                        int layerId = playerSprite != null ? playerSprite.sortingLayerID : 0;
+                        int order = playerSprite != null ? playerSprite.sortingOrder + 2 : 5;
+                        CombatFeedback.SpawnRingPulse(hitPos, laserSparkColor, 0.12f, 0.72f, 0.2f, layerId, order);
                         if (laserHitEffectPrefab != null)
                             Instantiate(laserHitEffectPrefab, hitPos, Quaternion.identity);
                     }
@@ -384,8 +394,11 @@ namespace Cainos.PixelArtTopDown_Basic
             // Shield tidak bisa dinyalakan saat charge/menembak
             bool wantShield = !laserActive && Input.GetMouseButton(defMouseButton);
 
-            if (wantShield && !IsShielding && energy.Has(shieldMinEnergyToStart))
-                SetShield(true);
+            if (wantShield && !IsShielding)
+            {
+                if (energy.Has(shieldMinEnergyToStart)) SetShield(true);
+                else if (Input.GetMouseButtonDown(defMouseButton) && sounds != null) sounds.PlayLowEnergy();
+            }
 
             if (IsShielding)
             {
@@ -404,7 +417,10 @@ namespace Cainos.PixelArtTopDown_Basic
 
                 // Energi terkuras sesuai lama pemakaian
                 if (!energy.Drain(shieldDrainPerSecond * Time.deltaTime))
+                {
                     SetShield(false);
+                    if (sounds != null) sounds.PlayLowEnergy();
+                }
             }
         }
 
@@ -446,6 +462,7 @@ namespace Cainos.PixelArtTopDown_Basic
         // Dipanggil saat shield berhasil menahan peluru (ShieldBlocker) atau serangan (PlayerDeath).
         public void NotifyShieldBlocked(Vector2 contactPosition)
         {
+            if (sounds != null) sounds.PlayShieldBlock();
             if (!enableGameFeel) return;
 
             SpawnSpark(contactPosition, shieldSparkColor, 8, 4.5f, 0.2f);
@@ -468,6 +485,10 @@ namespace Cainos.PixelArtTopDown_Basic
             if (!enableGameFeel) return;
 
             SpawnSpark(position, perfectSparkColor, 10, 5.2f, 0.22f);
+            int layerId = playerSprite != null ? playerSprite.sortingLayerID : 0;
+            int order = playerSprite != null ? playerSprite.sortingOrder + 2 : 5;
+            CombatFeedback.SpawnRingPulse(position, perfectSparkColor, 0.18f, 1.15f, 0.24f, layerId, order);
+            CombatFeedback.TriggerHitStop(0.045f, 0.06f);
             CombatFeedback.ShakeCamera(0.08f, 0.09f);
         }
 
@@ -544,7 +565,11 @@ namespace Cainos.PixelArtTopDown_Basic
             float safeDuration = Mathf.Max(0.01f, dashDuration);
             if (Time.time < lastDashTime + safeDuration + dashCooldown) return;
             float cost = energy.maxEnergy * dashCostPercent / 100f;
-            if (!energy.TryConsume(cost)) return;
+            if (!energy.TryConsume(cost))
+            {
+                if (sounds != null) sounds.PlayLowEnergy();
+                return;
+            }
 
             IsDashing = true;
             lastDashTime = Time.time;
@@ -557,6 +582,7 @@ namespace Cainos.PixelArtTopDown_Basic
                 afterimageInterval = safeDuration / dashAfterimageCount;
                 afterimageTimer = 0f;
                 CombatFeedback.SpawnAfterimage(playerSprite, dashAfterimageColor);
+                SpawnSpark(transform.position, new Color(0.85f, 0.92f, 1f, 0.75f), 6, 3.2f, 0.18f);
             }
         }
 

@@ -367,8 +367,8 @@ MonoBehaviour:
   barriers:
   - {fileID: 468338879}
   entryMargin: 1.5
-  useCountdown: 0
-  countdownSeconds: 60
+  useCountdown: 1
+  countdownSeconds: 180
   onLock:
     m_PersistentCalls:
       m_Calls: []
@@ -478,7 +478,7 @@ MonoBehaviour:
   - {fileID: 2120515389}
   entryMargin: 1.5
   useCountdown: 1
-  countdownSeconds: 50
+  countdownSeconds: 180
   onLock:
     m_PersistentCalls:
       m_Calls: []
@@ -675,6 +675,11 @@ PrefabInstance:
         type: 3}
       propertyPath: m_IsActive
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3357741551175791242, guid: 01e4f40fbe840c649bd4777e0f8018b1,
+        type: 3}
+      propertyPath: timerMode
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3589288953409113315, guid: 01e4f40fbe840c649bd4777e0f8018b1,
         type: 3}
@@ -1122,7 +1127,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   showTimer: 1
-  timerMode: 0
+  timerMode: 1
+  perRoomCountdownOnly: 1
   countdownSeconds: 90
   killPlayerOnTimeout: 1
   baseScore: 1000
@@ -1132,6 +1138,7 @@ MonoBehaviour:
   timerOffset: {x: 0, y: -18}
   timerSize: {x: 150, y: 38}
   timerWarningColor: {r: 1, g: 0.35, b: 0.32, a: 1}
+  rushBgmThresholdSeconds: 10
   panelOffset: {x: 0, y: -62}
   panelSize: {x: 180, y: 40}
   panelBgColor: {r: 0.06, g: 0.08, b: 0.11, a: 0.72}
@@ -1707,6 +1714,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   showTimer: 1
   timerMode: 1
+  perRoomCountdownOnly: 1
   countdownSeconds: 120
   killPlayerOnTimeout: 1
   baseScore: 1000
@@ -1716,6 +1724,7 @@ MonoBehaviour:
   timerOffset: {x: 0, y: -18}
   timerSize: {x: 150, y: 38}
   timerWarningColor: {r: 1, g: 0.35, b: 0.32, a: 1}
+  rushBgmThresholdSeconds: 10
   panelOffset: {x: 0, y: -62}
   panelSize: {x: 180, y: 40}
   panelBgColor: {r: 0.06, g: 0.08, b: 0.11, a: 0.72}
@@ -1761,6 +1770,9 @@ MonoBehaviour:
   bubbleBgColor: {r: 0.11, g: 0.12, b: 0.16, a: 0.94}
   bubbleBorderColor: {r: 0.55, g: 0.62, b: 0.75, a: 0.45}
   badgeBgColor: {r: 0.08, g: 0.22, b: 0.52, a: 1}
+  enableTypewriter: 1
+  charsPerSecond: 52
+  highlightKeywords: 1
 --- !u!114 &608772767
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1939,7 +1951,7 @@ MonoBehaviour:
   - {fileID: 71056691}
   entryMargin: 1.5
   useCountdown: 1
-  countdownSeconds: 55
+  countdownSeconds: 180
   onLock:
     m_PersistentCalls:
       m_Calls: []
@@ -4427,51 +4439,11 @@ PrefabInstance:
       propertyPath: m_Name
       value: ===Player Component===
       objectReference: {fileID: 0}
-    - target: {fileID: 2167961399502113518, guid: 9f8f35418d5db7c47b497e70724ada95,
-        type: 3}
-      propertyPath: godMode
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2167961399502113518, guid: 9f8f35418d5db7c47b497e70724ada95,
-        type: 3}
-      propertyPath: useHealthSystem
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 2515297337423553842, guid: 9f8f35418d5db7c47b497e70724ada95,
-        type: 3}
-      propertyPath: infinite
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 4419677960316258661, guid: 9f8f35418d5db7c47b497e70724ada95,
         type: 3}
-      propertyPath: dashKey
-      value: 101
-      objectReference: {fileID: 0}
-    - target: {fileID: 4419677960316258661, guid: 9f8f35418d5db7c47b497e70724ada95,
-        type: 3}
-      propertyPath: laserRange
-      value: 8
-      objectReference: {fileID: 0}
-    - target: {fileID: 4419677960316258661, guid: 9f8f35418d5db7c47b497e70724ada95,
-        type: 3}
-      propertyPath: laserWidth
-      value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 6126288502383806340, guid: 9f8f35418d5db7c47b497e70724ada95,
-        type: 3}
-      propertyPath: m_BackGroundColor.b
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6126288502383806340, guid: 9f8f35418d5db7c47b497e70724ada95,
-        type: 3}
-      propertyPath: m_BackGroundColor.g
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6126288502383806340, guid: 9f8f35418d5db7c47b497e70724ada95,
-        type: 3}
-      propertyPath: m_BackGroundColor.r
-      value: 0
-      objectReference: {fileID: 0}
+      propertyPath: laserLine
+      value: 
+      objectReference: {fileID: 2040210975}
     - target: {fileID: 6174888260186838376, guid: 9f8f35418d5db7c47b497e70724ada95,
         type: 3}
       propertyPath: m_LocalPosition.x
@@ -4520,21 +4492,6 @@ PrefabInstance:
     - target: {fileID: 6174888260186838376, guid: 9f8f35418d5db7c47b497e70724ada95,
         type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8291722329890013858, guid: 9f8f35418d5db7c47b497e70724ada95,
-        type: 3}
-      propertyPath: hideCursor
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8291722329890013858, guid: 9f8f35418d5db7c47b497e70724ada95,
-        type: 3}
-      propertyPath: showCursorWhenPaused
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 8291722329890013858, guid: 9f8f35418d5db7c47b497e70724ada95,
-        type: 3}
-      propertyPath: confineCursorToWindow
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
@@ -32523,6 +32480,7 @@ MonoBehaviour:
   accelerateWhenLowAlive: 1
   earlyTriggerAliveThreshold: 1
   waveStartDelay: 0.5
+  waveTelegraphDuration: 0.42
   wallInset: 0.8
   surroundRadius: 2.6
   escalatingHorde: 1
@@ -33364,6 +33322,7 @@ MonoBehaviour:
   accelerateWhenLowAlive: 1
   earlyTriggerAliveThreshold: 1
   waveStartDelay: 0.5
+  waveTelegraphDuration: 0.42
   wallInset: 0.8
   surroundRadius: 2.6
   escalatingHorde: 0
@@ -34547,6 +34506,79 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1279348391}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &1987654321
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 4002433576013205052, guid: 0af6d9ea3b9997e40b5d29ebf2d594cd,
+        type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4002433576013205052, guid: 0af6d9ea3b9997e40b5d29ebf2d594cd,
+        type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4002433576013205052, guid: 0af6d9ea3b9997e40b5d29ebf2d594cd,
+        type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4002433576013205052, guid: 0af6d9ea3b9997e40b5d29ebf2d594cd,
+        type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4002433576013205052, guid: 0af6d9ea3b9997e40b5d29ebf2d594cd,
+        type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4002433576013205052, guid: 0af6d9ea3b9997e40b5d29ebf2d594cd,
+        type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4002433576013205052, guid: 0af6d9ea3b9997e40b5d29ebf2d594cd,
+        type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4002433576013205052, guid: 0af6d9ea3b9997e40b5d29ebf2d594cd,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4002433576013205052, guid: 0af6d9ea3b9997e40b5d29ebf2d594cd,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4002433576013205052, guid: 0af6d9ea3b9997e40b5d29ebf2d594cd,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6018309927038698753, guid: 0af6d9ea3b9997e40b5d29ebf2d594cd,
+        type: 3}
+      propertyPath: m_Name
+      value: SceneMusic
+      objectReference: {fileID: 0}
+    - target: {fileID: 6234843965627607825, guid: 0af6d9ea3b9997e40b5d29ebf2d594cd,
+        type: 3}
+      propertyPath: music
+      value: 
+      objectReference: {fileID: 8300000, guid: 4d7e304941401174d83edba63ea1c995, type: 3}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 0af6d9ea3b9997e40b5d29ebf2d594cd, type: 3}
 --- !u!1 &2024390186
 GameObject:
   m_ObjectHideFlags: 0
@@ -34664,7 +34696,7 @@ MonoBehaviour:
   - {fileID: 810377213}
   entryMargin: 1.5
   useCountdown: 1
-  countdownSeconds: 60
+  countdownSeconds: 180
   onLock:
     m_PersistentCalls:
       m_Calls: []
@@ -35390,6 +35422,12 @@ Transform:
     type: 3}
   m_PrefabInstance: {fileID: 2040210970}
   m_PrefabAsset: {fileID: 0}
+--- !u!120 &2040210975 stripped
+LineRenderer:
+  m_CorrespondingSourceObject: {fileID: 4448841248047555656, guid: e17eeddda52244448bd71ef8c68f64e0,
+    type: 3}
+  m_PrefabInstance: {fileID: 2040210970}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &2041595412
 GameObject:
   m_ObjectHideFlags: 0
@@ -35683,7 +35721,7 @@ PrefabInstance:
         type: 3}
       propertyPath: menuMusic
       value: 
-      objectReference: {fileID: 8300000, guid: 0f0a1cc2907060b4495d073ba7ae3990, type: 3}
+      objectReference: {fileID: 8300000, guid: 4d7e304941401174d83edba63ea1c995, type: 3}
     - target: {fileID: 997339822853353870, guid: 07a3fef57a1656b4fbc2bc2fdb92c8f8,
         type: 3}
       propertyPath: musicVolume
@@ -35997,6 +36035,10 @@ MonoBehaviour:
   mainMenuButton: {fileID: 3062230125435769365}
   mainMenuSceneName: MainMenu
   pauseAudioToo: 0
+  showControlsGuide: 1
+  moveGuideSprite: {fileID: 0}
+  combatGuideSprite: {fileID: 0}
+  dashGuideSprite: {fileID: 0}
 --- !u!224 &1154995710991436934
 RectTransform:
   m_ObjectHideFlags: 0
@@ -36678,9 +36720,36 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1838090088514039741, guid: 3fffbb5e3c170284abbcbc5e6894dfbe,
         type: 3}
+      propertyPath: guiderText
+      value: New ability unlocked! Press E to Dash and dodge enemy attacks! Watch
+        the countdown timer!
+      objectReference: {fileID: 0}
+    - target: {fileID: 1838090088514039741, guid: 3fffbb5e3c170284abbcbc5e6894dfbe,
+        type: 3}
+      propertyPath: startDelay
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 1838090088514039741, guid: 3fffbb5e3c170284abbcbc5e6894dfbe,
+        type: 3}
       propertyPath: targetRoom
       value: 
       objectReference: {fileID: 151429309}
+    - target: {fileID: 1838090088514039741, guid: 3fffbb5e3c170284abbcbc5e6894dfbe,
+        type: 3}
+      propertyPath: guiderImage
+      value: 
+      objectReference: {fileID: 21300000, guid: e73d393b6c210694c9c09c863f9da1d9,
+        type: 3}
+    - target: {fileID: 1838090088514039741, guid: 3fffbb5e3c170284abbcbc5e6894dfbe,
+        type: 3}
+      propertyPath: displayDuration
+      value: 12
+      objectReference: {fileID: 0}
+    - target: {fileID: 1838090088514039741, guid: 3fffbb5e3c170284abbcbc5e6894dfbe,
+        type: 3}
+      propertyPath: sequence.Array.size
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 2906939632972066664, guid: 3fffbb5e3c170284abbcbc5e6894dfbe,
         type: 3}
       propertyPath: m_LocalPosition.x
@@ -37048,3 +37117,4 @@ SceneRoots:
   - {fileID: 446830868}
   - {fileID: 7643151703679310035}
   - {fileID: 714054960}
+  - {fileID: 1987654321}

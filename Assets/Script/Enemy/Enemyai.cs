@@ -69,6 +69,10 @@ namespace Cainos.PixelArtTopDown_Basic
         public Color deathSparkColor = new Color(0.45f, 0.95f, 1f, 1f);
         public GameObject deathEffectPrefab;
 
+        [Header("Audio (Opsional)")]
+        public AudioClip attackClip;
+        public AudioClip dieClip;
+
         // Status untuk EnemyAnimator
         public bool IsChasing => isChasing;
         public bool IsAttacking => isAttacking;
@@ -294,6 +298,7 @@ namespace Cainos.PixelArtTopDown_Basic
             }
 
             OnAttackFire?.Invoke();
+            PlaySfx(attackClip);
 
             if (player != null && projectilePrefab != null)
             {
@@ -328,6 +333,7 @@ namespace Cainos.PixelArtTopDown_Basic
             yield return new WaitForSeconds(meleeWindup);
             ShowTelegraph(dir, false);
             OnAttackFire?.Invoke();
+            PlaySfx(attackClip);
 
             // 2. SERANG: area serang aktif sebentar, musuh sedikit maju
             float t = 0f;
@@ -410,7 +416,15 @@ namespace Cainos.PixelArtTopDown_Basic
             }
 
             OnDied?.Invoke();
+            PlaySfx(dieClip);
             Destroy(gameObject, deathDestroyDelay);
+        }
+
+        private void PlaySfx(AudioClip clip)
+        {
+            if (clip == null) return;
+            if (AudioManager.Instance != null) AudioManager.Instance.PlaySfx(clip);
+            else AudioSource.PlayClipAtPoint(clip, transform.position);
         }
 
         private IEnumerator DeathJuiceRoutine(Vector2 hitDirection)

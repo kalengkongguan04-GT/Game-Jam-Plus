@@ -8,7 +8,7 @@ namespace Cainos.PixelArtTopDown_Basic
 {
     // AI terpisah khusus Boss (HP banyak, Skill 1: Speed Boost berkala, Skill 2: Pukulan Gelombang).
     [RequireComponent(typeof(Rigidbody2D))]
-    public class BossAI : MonoBehaviour, IHittable, IEnemyAnimSource
+    public class BossAI : MonoBehaviour, IHittable, IEnemyAnimSource, IEnemyAttackVariant
     {
         public static readonly List<BossAI> All = new List<BossAI>();
         public static BossAI ActiveBoss
@@ -89,6 +89,7 @@ namespace Cainos.PixelArtTopDown_Basic
         public AudioClip hitClip;
         public AudioClip boostClip;
         public AudioClip slamClip;
+        public AudioClip waveClip;
         public AudioClip dieClip;
 
         [Header("Event")]
@@ -101,6 +102,7 @@ namespace Cainos.PixelArtTopDown_Basic
         public bool IsAttacking { get; private set; }
         public bool IsBoosted { get; private set; }
         public bool IsDead { get; private set; }
+        public int AttackVariant { get; private set; }
         public float DeathDestroyDelay => deathDestroyDelay;
 
         public event Action<int, int> OnHealthChanged;
@@ -212,6 +214,9 @@ namespace Cainos.PixelArtTopDown_Basic
                 {
                     afterimageTimer = 0f;
                     CombatFeedback.SpawnAfterimage(spriteRenderer, boostAfterimageColor, 0.2f);
+                    int layerId = spriteRenderer != null ? spriteRenderer.sortingLayerID : 0;
+                    int order = spriteRenderer != null ? spriteRenderer.sortingOrder - 1 : 0;
+                    CombatFeedback.SpawnBurst(transform.position + Vector3.down * 0.45f, boostAfterimageColor, layerId, order, 2, 1.8f, 0.18f, 0.1f);
                 }
             }
 
@@ -300,6 +305,7 @@ namespace Cainos.PixelArtTopDown_Basic
             float telegraphMaxScale = withWave ? 1.15f : 1f;
 
             ShowTelegraph(dir, true, 0.5f);
+            AttackVariant = withWave ? 1 : 0;
             OnWindupStart?.Invoke();
 
             if (withWave)
@@ -327,7 +333,7 @@ namespace Cainos.PixelArtTopDown_Basic
 
             ShowTelegraph(dir, false, 1f);
             OnAttackFire?.Invoke();
-            PlaySfx(slamClip);
+            PlaySfx(withWave && waveClip != null ? waveClip : slamClip);
 
             // Lunge singkat & pukul area dekat
             float t = 0f;
@@ -497,6 +503,8 @@ namespace Cainos.PixelArtTopDown_Basic
             int layerId = spriteRenderer != null ? spriteRenderer.sortingLayerID : 0;
             int order = spriteRenderer != null ? spriteRenderer.sortingOrder + 2 : 5;
             CombatFeedback.SpawnBurst(transform.position, deathSparkColor, layerId, order, 18, 6.5f, 0.38f, 0.18f);
+            CombatFeedback.SpawnRingPulse(transform.position, deathSparkColor, 0.35f, 2.6f, 0.42f, layerId, order);
+            CombatFeedback.TriggerHitStop(0.22f, 0.22f);
             CombatFeedback.ShakeCamera(0.24f, 0.28f);
             if (deathEffectPrefab != null)
                 Instantiate(deathEffectPrefab, transform.position, Quaternion.identity);

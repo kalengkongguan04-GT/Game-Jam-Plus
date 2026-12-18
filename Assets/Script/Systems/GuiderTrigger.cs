@@ -15,6 +15,8 @@ namespace Cainos.PixelArtTopDown_Basic
         public bool untilStageCleared = false;
         [Tooltip("Jika dicentang, pesan langsung hilang saat player men-trigger ruangan monster.")]
         public bool hideOnCombatRoomTrigger = true;
+        [Tooltip("Gambar tutorial opsional yang ikut tampil di dalam bubble Guider.")]
+        public Sprite image;
     }
 
     // Pasang di objek dengan Collider2D (Is Trigger) untuk memunculkan pesan Guider saat player lewat,
@@ -24,6 +26,7 @@ namespace Cainos.PixelArtTopDown_Basic
         [Header("Teks Guider (Tunggal)")]
         [TextArea(2, 5)]
         public string guiderText = "Gunakan WASD untuk bergerak, Klik Kiri menembak, dan Klik Kanan untuk Shield!";
+        public Sprite guiderImage;
 
         [Header("Atau Urutan Teks Guider (Opsional)")]
         [Tooltip("Jika diisi, akan memutar urutan pesan satu per satu (misal Stage 1 Level 1).")]
@@ -93,7 +96,7 @@ namespace Cainos.PixelArtTopDown_Basic
 
             hasTriggered = true;
             float dur = displayDuration > 0f ? displayDuration : 15f;
-            ShowGuiderMessage(guiderText, dur, hideOnCombatRoomTrigger, appearSfx);
+            ShowGuiderMessage(guiderText, dur, hideOnCombatRoomTrigger, appearSfx, guiderImage);
             onTriggered?.Invoke();
         }
 
@@ -122,7 +125,7 @@ namespace Cainos.PixelArtTopDown_Basic
 
                 if (step.untilStageCleared && targetRoom != null)
                 {
-                    ShowGuiderMessage(step.text, 999f, step.hideOnCombatRoomTrigger, appearSfx);
+                    ShowGuiderMessage(step.text, 999f, step.hideOnCombatRoomTrigger, appearSfx, step.image);
                     while (targetRoom != null && targetRoom.HasAnyRemainingEnemies())
                         yield return null;
 
@@ -132,7 +135,7 @@ namespace Cainos.PixelArtTopDown_Basic
                 else
                 {
                     float dur = step.duration > 0f ? step.duration : (displayDuration > 0f ? displayDuration : 15f);
-                    ShowGuiderMessage(step.text, dur, step.hideOnCombatRoomTrigger, appearSfx);
+                    ShowGuiderMessage(step.text, dur, step.hideOnCombatRoomTrigger, appearSfx, step.image);
 
                     float elapsed = 0f;
                     while (elapsed < dur)
@@ -148,9 +151,9 @@ namespace Cainos.PixelArtTopDown_Basic
             sequenceRoutine = null;
         }
 
-        private void ShowGuiderMessage(string text, float duration, bool hideOnCombat, AudioClip clip)
+        private void ShowGuiderMessage(string text, float duration, bool hideOnCombat, AudioClip clip, Sprite tutorialImage = null)
         {
-            GuiderHUD.Show(text, duration, hideOnCombat, clip);
+            GuiderHUD.Show(text, duration, hideOnCombat, clip, tutorialImage);
 
             if (clip == null) return;
             if (sfxSource != null)

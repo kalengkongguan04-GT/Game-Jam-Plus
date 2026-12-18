@@ -286,6 +286,8 @@ MonoBehaviour:
   meleeCooldown: 0.2
   meleeTelegraph: {fileID: 814686984230549031}
   deathDestroyDelay: 0.6
+  attackClip: {fileID: 8300000, guid: 295d3b67ed3cb6c4da2e650d06eabc5c, type: 3}
+  dieClip: {fileID: 8300000, guid: 88225d0141bda0f469899cf33a3735c4, type: 3}
 --- !u!95 &-7796937277699816450
 Animator:
   serializedVersion: 5

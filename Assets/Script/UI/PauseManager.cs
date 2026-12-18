@@ -1,8 +1,10 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 using UnityEngine.Serialization;
 using UnityEngine.EventSystems;
+using Cainos.PixelArtTopDown_Basic;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
 #endif
@@ -24,7 +26,17 @@ public class PauseManager : MonoBehaviour
     [SerializeField, FormerlySerializedAs("lobbySceneName")] private string mainMenuSceneName = "MainMenu";
     [SerializeField] private bool pauseAudioToo = false; // true = semua suara ikut berhenti
 
+    [Header("Tutorial Mini Guide (Pojok Kanan Atas)")]
+    [SerializeField] private bool showControlsGuide = true;
+    [SerializeField] private Sprite moveGuideSprite;
+    [SerializeField] private Sprite combatGuideSprite;
+    [SerializeField] private Sprite dashGuideSprite;
+
     private static int lastResumedFrame = -1;
+    private RectTransform controlsGuideRect;
+    private GameObject moveCardGo;
+    private GameObject combatCardGo;
+    private GameObject dashCardGo;
 
     private void Awake()
     {
@@ -49,6 +61,7 @@ public class PauseManager : MonoBehaviour
                 pr.sizeDelta = Vector2.zero;
             }
             pausePanel.SetActive(false);
+            BuildControlsGuidePanel();
         }
     }
 
@@ -142,6 +155,7 @@ public class PauseManager : MonoBehaviour
     public void Pause()
     {
         IsPaused = true;
+        RefreshControlsGuide();
         if (pausePanel != null) pausePanel.SetActive(true);
         Time.timeScale = 0f; // ini yang bener-bener ngefreeze game
         if (pauseAudioToo) AudioListener.pause = true;
@@ -181,5 +195,106 @@ public class PauseManager : MonoBehaviour
         IsPaused = false;
         Time.timeScale = 1f;
         AudioListener.pause = false;
+    }
+
+    private void BuildControlsGuidePanel()
+    {
+        if (!showControlsGuide || pausePanel == null || controlsGuideRect != null) return;
+        if (moveGuideSprite == null && combatGuideSprite == null && dashGuideSprite == null) return;
+
+        var boxGo = new GameObject("PauseControlsGuide");
+        boxGo.transform.SetParent(pausePanel.transform, false);
+        controlsGuideRect = boxGo.AddComponent<RectTransform>();
+        controlsGuideRect.anchorMin = new Vector2(1f, 1f);
+        controlsGuideRect.anchorMax = new Vector2(1f, 1f);
+        controlsGuideRect.pivot = new Vector2(1f, 1f);
+        controlsGuideRect.anchoredPosition = new Vector2(-28f, -24f);
+        controlsGuideRect.sizeDelta = new Vector2(450f, 224f);
+
+        var bg = boxGo.AddComponent<Image>();
+        bg.color = new Color(0.08f, 0.1f, 0.15f, 0.88f);
+        bg.raycastTarget = false;
+
+        var titleGo = new GameObject("Title");
+        titleGo.transform.SetParent(controlsGuideRect, false);
+        var title = titleGo.AddComponent<TextMeshProUGUI>();
+        title.text = "GUIDE KONTROL";
+        title.fontSize = 16f;
+        title.fontStyle = FontStyles.Bold;
+        title.color = new Color(0.75f, 0.9f, 1f, 1f);
+        title.alignment = TextAlignmentOptions.Center;
+        title.raycastTarget = false;
+        var titleRect = title.rectTransform;
+        titleRect.anchorMin = new Vector2(0f, 1f);
+        titleRect.anchorMax = new Vector2(1f, 1f);
+        titleRect.pivot = new Vector2(0.5f, 1f);
+        titleRect.anchoredPosition = new Vector2(0f, -8f);
+        titleRect.sizeDelta = new Vector2(0f, 24f);
+
+        moveCardGo = CreateGuideCard("MoveGuide", controlsGuideRect, moveGuideSprite);
+        combatCardGo = CreateGuideCard("CombatGuide", controlsGuideRect, combatGuideSprite);
+        dashCardGo = CreateGuideCard("DashGuide", controlsGuideRect, dashGuideSprite);
+        RefreshControlsGuide();
+    }
+
+    private static GameObject CreateGuideCard(string name, RectTransform parent, Sprite sprite)
+    {
+        if (sprite == null) return null;
+        var go = new GameObject(name);
+        go.transform.SetParent(parent, false);
+        var rt = go.AddComponent<RectTransform>();
+        rt.anchorMin = new Vector2(0f, 0f);
+        rt.anchorMax = new Vector2(0f, 0f);
+        rt.pivot = new Vector2(0f, 0f);
+        rt.sizeDelta = new Vector2(138f, 176f);
+
+        var img = go.AddComponent<Image>();
+        img.sprite = sprite;
+        img.preserveAspect = true;
+        img.raycastTarget = false;
+        return go;
+    }
+
+    private void RefreshControlsGuide()
+    {
+        if (controlsGuideRect == null) return;
+        if (!showControlsGuide)
+        {
+            controlsGuideRect.gameObject.SetActive(false);
+            return;
+        }
+
+        var skills = FindObjectOfType<PlayerSkills>();
+        bool showDash = dashCardGo != null && (skills == null || skills.canDash);
+
+        const float cardW = 138f;
+        const float gap = 10f;
+        const float padX = 12f;
+
+        int count = 0;
+        var cards = new[]
+        {
+            (go: moveCardGo, visible: moveCardGo != null),
+            (go: combatCardGo, visible: combatCardGo != null),
+            (go: dashCardGo, visible: showDash)
+        };
+
+        for (int i = 0; i < cards.Length; i++)
+        {
+            if (cards[i].go == null) continue;
+            cards[i].go.SetActive(cards[i].visible);
+            if (!cards[i].visible) continue;
+
+            var rt = cards[i].go.GetComponent<RectTransform>();
+            rt.anchoredPosition = new Vector2(padX + count * (cardW + gap), 10f);
+            count++;
+        }
+
+        controlsGuideRect.gameObject.SetActive(count > 0);
+        if (count > 0)
+        {
+            float totalW = padX * 2f + count * cardW + (count - 1) * gap;
+            controlsGuideRect.sizeDelta = new Vector2(totalW, 224f);
+        }
     }
 }

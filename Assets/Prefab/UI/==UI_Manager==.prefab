@@ -1018,6 +1018,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   energy: {fileID: 0}
+  lowEnergyFlashColor: {r: 1, g: 0.25, b: 0.25, a: 1}
+  shakeMagnitude: 6
+  shakeDuration: 0.24
 --- !u!1 &4538013773379036954
 GameObject:
   m_ObjectHideFlags: 0

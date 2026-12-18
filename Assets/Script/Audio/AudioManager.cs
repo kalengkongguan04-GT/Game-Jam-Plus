@@ -8,6 +8,8 @@ public class AudioManager : MonoBehaviour
 
     [Header("Musik latar")]
     [SerializeField] private AudioClip menuMusic;
+    [Tooltip("Musik saat countdown waktu hampir habis (Rush Mode).")]
+    [SerializeField] private AudioClip rushMusic;
     [Range(0f, 1f)] [SerializeField] private float musicVolume = 0.6f;
 
     [Header("Pergantian scene")]
@@ -28,6 +30,8 @@ public class AudioManager : MonoBehaviour
     private string lastSceneName;
     private bool musicClaimed;       // true = scene yang aktif sudah menentukan musiknya (PlayMusic / KeepMusic)
     private Coroutine fadeRoutine;
+    private AudioClip normalMusic;
+    public bool IsRushMode { get; private set; }
 
     private void Awake()
     {
@@ -67,6 +71,7 @@ public class AudioManager : MonoBehaviour
         lastSceneName = scene.name;
 
         musicClaimed = false;
+        IsRushMode = false;
         if (stopMusicOnSceneChange) StartCoroutine(StopMusicIfUnclaimed());
     }
 
@@ -111,12 +116,44 @@ public class AudioManager : MonoBehaviour
         if (clip == null) return;
 
         musicClaimed = true;
+        normalMusic = clip;
+        IsRushMode = false;
         CancelFade();
         musicSource.volume = musicVolume;
 
         if (musicSource.clip == clip && musicSource.isPlaying) return;
         musicSource.clip = clip;
         musicSource.Play();
+    }
+
+    // Beralih ke BGM Rush (misal saat countdown tersisa <= 10 detik), lalu kembali ke normalMusic saat dimatikan.
+    public void SetRushMode(bool active)
+    {
+        if (active == IsRushMode) return;
+        IsRushMode = active;
+
+        if (active)
+        {
+            if (rushMusic == null) return;
+            CancelFade();
+            musicSource.volume = musicVolume;
+            if (musicSource.clip != rushMusic || !musicSource.isPlaying)
+            {
+                musicSource.clip = rushMusic;
+                musicSource.Play();
+            }
+        }
+        else
+        {
+            if (normalMusic == null) return;
+            CancelFade();
+            musicSource.volume = musicVolume;
+            if (musicSource.clip != normalMusic || !musicSource.isPlaying)
+            {
+                musicSource.clip = normalMusic;
+                musicSource.Play();
+            }
+        }
     }
 
     // Dipanggil scene yang ingin MELANJUTKAN musik dari scene sebelumnya (tidak dihentikan)
@@ -129,6 +166,7 @@ public class AudioManager : MonoBehaviour
 
     public void StopMusic()
     {
+        IsRushMode = false;
         CancelFade();
         musicSource.Stop();
         musicSource.volume = musicVolume;

@@ -19,6 +19,8 @@ namespace Cainos.PixelArtTopDown_Basic
         [Header("Timer (Atas-Tengah)")]
         [SerializeField] private bool showTimer = false;
         [SerializeField] private StageTimerMode timerMode = StageTimerMode.Countdown;
+        [Tooltip("Jika true dan scene memiliki RoomLockdown ber-countdown, timer hanya muncul & berjalan saat di dalam ruangan.")]
+        [SerializeField] private bool perRoomCountdownOnly = true;
         [SerializeField] private float countdownSeconds = 90f;
         [SerializeField] private bool killPlayerOnTimeout = true;
         [SerializeField] private int baseScore = 1000;
@@ -28,6 +30,8 @@ namespace Cainos.PixelArtTopDown_Basic
         [SerializeField] private Vector2 timerOffset = new Vector2(0f, -18f);
         [SerializeField] private Vector2 timerSize = new Vector2(135f, 38f);
         [SerializeField] private Color timerWarningColor = new Color(1f, 0.35f, 0.32f, 1f);
+        [Tooltip("Sisa detik countdown untuk mulai memutar BGM Rush.")]
+        [SerializeField] private float rushBgmThresholdSeconds = 10f;
 
         [Header("UI Enemy Count (Atas-Tengah)")]
         [SerializeField] private Vector2 panelOffset = new Vector2(0f, -62f);
@@ -60,6 +64,11 @@ namespace Cainos.PixelArtTopDown_Basic
 
         private CanvasGroup panelGroup;
         private TMP_Text counterText;
+
+        private CanvasGroup bannerGroup;
+        private TMP_Text bannerText;
+        private float bannerRemaining;
+        private float bannerTotalDuration = 1.6f;
 
         private GameObject floatingArrowGo;
         private SpriteRenderer floatingArrowRenderer;
@@ -94,8 +103,19 @@ namespace Cainos.PixelArtTopDown_Basic
             endingScreen = FindObjectOfType<EndingScreen>();
         }
 
+        private void OnEnable()
+        {
+            EnemySpawner.OnWaveStarted += HandleWaveStarted;
+        }
+
+        private void OnDisable()
+        {
+            EnemySpawner.OnWaveStarted -= HandleWaveStarted;
+        }
+
         private void OnDestroy()
         {
+            if (AudioManager.Instance != null) AudioManager.Instance.SetRushMode(false);
             if (Instance == this) Instance = null;
             if (floatingArrowGo != null) Destroy(floatingArrowGo);
         }
@@ -133,6 +153,7 @@ namespace Cainos.PixelArtTopDown_Basic
             if (PauseManager.IsPaused || isDead)
             {
                 if (isDead) ResetAll();
+                if (AudioManager.Instance != null) AudioManager.Instance.SetRushMode(false);
 
                 SetTimerVisible(false);
                 targetAlpha = 0f;
@@ -143,6 +164,7 @@ namespace Cainos.PixelArtTopDown_Basic
 
             UpdateRoomState();
             UpdateTimer();
+            UpdateRushMusic();
             UpdateAlpha();
             UpdateFloatingArrow();
         }
@@ -161,6 +183,13 @@ namespace Cainos.PixelArtTopDown_Basic
             if (!showTimer)
             {
                 SetTimerVisible(false);
+                return;
+            }
+
+            if (perRoomCountdownOnly && !roomCountdownActive && HasAnyRoomCountdown())
+            {
+                SetTimerVisible(false);
+                if (timerText != null) timerText.transform.localScale = Vector3.one;
                 return;
             }
 
@@ -218,6 +247,48 @@ namespace Cainos.PixelArtTopDown_Basic
                 timerText.text = FormatTime(RemainingSeconds);
                 timerText.color = RemainingSeconds <= 15f ? timerWarningColor : Color.white;
             }
+
+            bool rushPulse = showTimer && !TimerStopped && (
+                (roomCountdownActive && roomCountdownRemaining > 0f && roomCountdownRemaining <= rushBgmThresholdSeconds) ||
+                (!roomCountdownActive && timerMode == StageTimerMode.Countdown && RemainingSeconds > 0f && RemainingSeconds <= rushBgmThresholdSeconds));
+            if (rushPulse)
+            {
+                float s = 1f + 0.14f * Mathf.Abs(Mathf.Sin(Time.unscaledTime * Mathf.PI * 2f));
+                timerText.transform.localScale = Vector3.one * s;
+            }
+            else
+            {
+                timerText.transform.localScale = Vector3.one;
+            }
+        }
+
+        private static bool HasAnyRoomCountdown()
+        {
+            for (int i = 0; i < RoomLockdown.All.Count; i++)
+            {
+                var rl = RoomLockdown.All[i];
+                if (rl != null && rl.useCountdown) return true;
+            }
+            return false;
+        }
+
+        private void UpdateRushMusic()
+        {
+            if (AudioManager.Instance == null) return;
+
+            bool rush = false;
+            if (showTimer && !TimerStopped)
+            {
+                if (roomCountdownActive)
+                    rush = roomCountdownRemaining > 0f && roomCountdownRemaining <= rushBgmThresholdSeconds;
+                else if (!perRoomCountdownOnly || !HasAnyRoomCountdown())
+                {
+                    if (timerMode == StageTimerMode.Countdown)
+                        rush = RemainingSeconds > 0f && RemainingSeconds <= rushBgmThresholdSeconds;
+                }
+            }
+
+            AudioManager.Instance.SetRushMode(rush);
         }
 
         private static string FormatTime(float seconds)
@@ -281,6 +352,7 @@ namespace Cainos.PixelArtTopDown_Basic
                     targetAlpha = 0f;
                     showingExitArrow = true;
                     exitArrowTimer = exitArrowDuration;
+                    ShowBanner("AREA AMAN", arrowColor, 2.0f);
                 }
             }
             else if (countSceneEnemiesWhenNoRoom)
@@ -310,6 +382,7 @@ namespace Cainos.PixelArtTopDown_Basic
                         sceneInitialTotal = 0;
                         showingExitArrow = true;
                         exitArrowTimer = exitArrowDuration;
+                        ShowBanner("AREA AMAN", arrowColor, 2.0f);
                     }
                     targetAlpha = 0f;
                 }
@@ -490,18 +563,54 @@ namespace Cainos.PixelArtTopDown_Basic
             exitArrowTimer = 0f;
         }
 
+        private void HandleWaveStarted(EnemySpawner spawner, int waveIndex, int totalWaves)
+        {
+            if (spawner == null || totalWaves <= 1) return;
+            bool matchesRoom = activeSpawner == spawner ||
+                               (activeLockdown != null && activeLockdown.spawners != null && activeLockdown.spawners.Contains(spawner));
+            if (matchesRoom)
+                ShowBanner($"WAVE {waveIndex} / {totalWaves}", new Color(1f, 0.86f, 0.35f, 1f), 1.65f);
+        }
+
+        private void ShowBanner(string message, Color color, float duration)
+        {
+            if (bannerText == null || bannerGroup == null) return;
+            bannerText.text = message;
+            bannerText.color = color;
+            bannerTotalDuration = Mathf.Max(0.2f, duration);
+            bannerRemaining = bannerTotalDuration;
+            bannerGroup.transform.localScale = Vector3.one * 1.15f;
+        }
+
         private void HideAll()
         {
             if (timerGroup != null) timerGroup.alpha = 0f;
             targetAlpha = 0f;
             if (panelGroup != null) panelGroup.alpha = 0f;
+            bannerRemaining = 0f;
+            if (bannerGroup != null) bannerGroup.alpha = 0f;
             if (floatingArrowGo != null) floatingArrowGo.SetActive(false);
         }
 
         private void UpdateAlpha()
         {
-            if (panelGroup == null) return;
-            panelGroup.alpha = Mathf.MoveTowards(panelGroup.alpha, targetAlpha, fadeSpeed * Time.deltaTime);
+            if (panelGroup != null)
+                panelGroup.alpha = Mathf.MoveTowards(panelGroup.alpha, targetAlpha, fadeSpeed * Time.deltaTime);
+
+            if (bannerGroup != null)
+            {
+                if (bannerRemaining > 0f)
+                {
+                    bannerRemaining = Mathf.Max(0f, bannerRemaining - Time.deltaTime);
+                    float k = Mathf.Clamp01(bannerRemaining / Mathf.Max(0.01f, bannerTotalDuration));
+                    bannerGroup.alpha = Mathf.Clamp01(k * 3.5f);
+                    bannerGroup.transform.localScale = Vector3.Lerp(bannerGroup.transform.localScale, Vector3.one, 10f * Time.deltaTime);
+                }
+                else
+                {
+                    bannerGroup.alpha = 0f;
+                }
+            }
         }
 
         private Transform ResolveExitTarget()
@@ -620,6 +729,10 @@ namespace Cainos.PixelArtTopDown_Basic
             // 2. Enemy Count Panel (tepat di bawah Timer jika Timer aktif)
             Vector2 countPos = showTimer ? panelOffset : new Vector2(panelOffset.x, -24f);
             BuildTopCenterBox(uiParent, "RoomObjectivePanel", countPos, panelSize, 18f, out panelGroup, out counterText);
+
+            // 3. Banner singkat Wave / Area Aman (tepat di bawah Enemy Count)
+            Vector2 bannerPos = countPos + new Vector2(0f, -48f);
+            BuildTopCenterBox(uiParent, "RoomBannerPanel", bannerPos, new Vector2(230f, 34f), 17f, out bannerGroup, out bannerText);
         }
 
         private void BuildTopCenterBox(

@@ -442,6 +442,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   energy: {fileID: 0}
+  lowEnergyFlashColor: {r: 1, g: 0.25, b: 0.25, a: 1}
+  shakeMagnitude: 6
+  shakeDuration: 0.24
 --- !u!1 &3509804043992349917
 GameObject:
   m_ObjectHideFlags: 0
@@ -738,6 +741,10 @@ MonoBehaviour:
   mainMenuButton: {fileID: 4189442890221769318}
   mainMenuSceneName: MainMenu
   pauseAudioToo: 0
+  showControlsGuide: 1
+  moveGuideSprite: {fileID: 21300000, guid: 25fa2dbdede07194cbddcb1b4bf3ee1f, type: 3}
+  combatGuideSprite: {fileID: 21300000, guid: 3968bd20d0d70a04b9a3cd4008a481dc, type: 3}
+  dashGuideSprite: {fileID: 21300000, guid: e73d393b6c210694c9c09c863f9da1d9, type: 3}
 --- !u!1 &4861636191279498758
 GameObject:
   m_ObjectHideFlags: 0
@@ -1503,6 +1510,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   showTimer: 1
   timerMode: 0
+  perRoomCountdownOnly: 1
   countdownSeconds: 90
   killPlayerOnTimeout: 1
   baseScore: 1000
@@ -1512,6 +1520,7 @@ MonoBehaviour:
   timerOffset: {x: 0, y: -18}
   timerSize: {x: 150, y: 38}
   timerWarningColor: {r: 1, g: 0.35, b: 0.32, a: 1}
+  rushBgmThresholdSeconds: 10
   panelOffset: {x: 0, y: -62}
   panelSize: {x: 180, y: 40}
   panelBgColor: {r: 0.08, g: 0.1, b: 0.14, a: 0.86}

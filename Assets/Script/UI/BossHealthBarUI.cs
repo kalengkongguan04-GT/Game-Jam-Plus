@@ -15,11 +15,16 @@ namespace Cainos.PixelArtTopDown_Basic
         [SerializeField] private float fadeSpeed = 8f;
 
         private CanvasGroup group;
+        private RectTransform barRect;
         private Image fillImage;
         private Image trailImage;
         private TMP_Text labelText;
         private float targetFill = 1f;
         private float targetAlpha;
+        private bool wasEngaged;
+        private int lastCurHp = -1;
+        private float popScale = 1f;
+        private float hitFlashRemaining;
 
         private static Sprite cachedSolidSprite;
 
@@ -55,6 +60,19 @@ namespace Cainos.PixelArtTopDown_Basic
 
             if (activeCount > 0 && anyEngaged)
             {
+                if (!wasEngaged)
+                {
+                    wasEngaged = true;
+                    popScale = 1.12f;
+                    CombatFeedback.ShakeCamera(0.14f, 0.22f);
+                }
+                if (lastCurHp >= 0 && totalCur < lastCurHp)
+                {
+                    popScale = Mathf.Max(popScale, 1.07f);
+                    hitFlashRemaining = 0.14f;
+                }
+                lastCurHp = totalCur;
+
                 targetAlpha = 1f;
                 int max = Mathf.Max(1, totalMax);
                 targetFill = Mathf.Clamp01((float)totalCur / max);
@@ -63,6 +81,8 @@ namespace Cainos.PixelArtTopDown_Basic
             }
             else
             {
+                wasEngaged = false;
+                lastCurHp = -1;
                 targetAlpha = 0f;
             }
 
@@ -74,8 +94,25 @@ namespace Cainos.PixelArtTopDown_Basic
             if (group != null)
                 group.alpha = Mathf.MoveTowards(group.alpha, targetAlpha, fadeSpeed * Time.deltaTime);
 
+            if (barRect != null)
+            {
+                popScale = Mathf.MoveTowards(popScale, 1f, 1.2f * Time.deltaTime);
+                barRect.localScale = Vector3.one * popScale;
+            }
+
             if (fillImage != null)
+            {
                 fillImage.fillAmount = Mathf.Lerp(fillImage.fillAmount, targetFill, 14f * Time.deltaTime);
+                if (hitFlashRemaining > 0f)
+                {
+                    hitFlashRemaining = Mathf.Max(0f, hitFlashRemaining - Time.deltaTime);
+                    fillImage.color = Color.Lerp(fillColor, Color.white, hitFlashRemaining / 0.14f);
+                }
+                else
+                {
+                    fillImage.color = fillColor;
+                }
+            }
 
             if (trailImage != null)
                 trailImage.fillAmount = Mathf.MoveTowards(trailImage.fillAmount, targetFill, 0.45f * Time.deltaTime);
@@ -107,6 +144,7 @@ namespace Cainos.PixelArtTopDown_Basic
             var root = new GameObject("BossHealthBar");
             root.transform.SetParent(uiParent, false);
             var rect = root.AddComponent<RectTransform>();
+            barRect = rect;
             rect.anchorMin = new Vector2(0.5f, 0f);
             rect.anchorMax = new Vector2(0.5f, 0f);
             rect.pivot = new Vector2(0.5f, 0f);

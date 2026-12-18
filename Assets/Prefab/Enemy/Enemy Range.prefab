@@ -209,6 +209,8 @@ MonoBehaviour:
   muzzleSparkColor: {r: 1, g: 0.4, b: 0.2, a: 1}
   deathSparkColor: {r: 0.45, g: 0.95, b: 1, a: 1}
   deathEffectPrefab: {fileID: 0}
+  attackClip: {fileID: 8300000, guid: bf4074ad34baaeb48915af4060d71ecc, type: 3}
+  dieClip: {fileID: 8300000, guid: 88225d0141bda0f469899cf33a3735c4, type: 3}
 --- !u!114 &6885138663023819613
 MonoBehaviour:
   m_ObjectHideFlags: 0

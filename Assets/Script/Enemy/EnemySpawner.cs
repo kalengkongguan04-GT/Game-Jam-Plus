@@ -88,6 +88,8 @@ namespace Cainos.PixelArtTopDown_Basic
         public bool accelerateWhenLowAlive = true;
         [Min(0)] public int earlyTriggerAliveThreshold = 1;
         public float waveStartDelay = 0.5f;
+        [Tooltip("Lama lingkaran tanda spawn muncul di lantai sebelum musuh wave keluar.")]
+        [Min(0f)] public float waveTelegraphDuration = 0.42f;
         public float wallInset = 1.0f;
         public float surroundRadius = 4.2f;
 
@@ -132,6 +134,7 @@ namespace Cainos.PixelArtTopDown_Basic
         // Semua spawner di scene (dipakai sistem respawn)
         public static readonly List<EnemySpawner> All = new List<EnemySpawner>();
         public static event System.Action<EnemySpawner> OnAnySpawnerTriggered;
+        public static event System.Action<EnemySpawner, int, int> OnWaveStarted;
 
         private BoxCollider2D area;
         private Transform player;
@@ -433,11 +436,23 @@ namespace Cainos.PixelArtTopDown_Basic
 
                 var list = BuildWaveMobList(w);
                 SideDirection chosenSide = ResolveSideForWave(w);
+                OnWaveStarted?.Invoke(this, wIdx + 1, waves.Count);
 
+                var spawnPositions = new List<Vector2>(list.Count);
                 for (int i = 0; i < list.Count; i++)
                 {
                     Vector2 pos = FindPatternSpawnPoint(w.pattern, chosenSide, i, list.Count);
-                    SpawnInstance(list[i], pos);
+                    spawnPositions.Add(pos);
+                    if (waveTelegraphDuration > 0f)
+                        CombatFeedback.SpawnRingPulse(pos, new Color(1f, 0.36f, 0.28f, 0.85f), 0.78f, 0.16f, waveTelegraphDuration, 0, 2);
+                }
+
+                if (waveTelegraphDuration > 0f && list.Count > 0)
+                    yield return new WaitForSeconds(waveTelegraphDuration);
+
+                for (int i = 0; i < list.Count; i++)
+                {
+                    SpawnInstance(list[i], spawnPositions[i]);
 
                     if (w.staggerBetweenSpawns > 0f && i + 1 < list.Count)
                         yield return new WaitForSeconds(w.staggerBetweenSpawns);
@@ -570,6 +585,7 @@ namespace Cainos.PixelArtTopDown_Basic
             if (ai != null) ai.spawnedBySpawner = true;
             spawned.Add(instance);
             spawnedTotal++;
+            CombatFeedback.SpawnRingPulse(pos, new Color(1f, 0.55f, 0.35f, 0.55f), 0.12f, 0.58f, 0.2f, 0, 2);
         }
 
         // ---------- 5 Pola Spawn ----------

@@ -117,7 +117,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.095, y: 0.095, z: 0.095}
+  m_LocalScale: {x: 0.105, y: 0.105, z: 0.105}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1767010471702626793}
@@ -164,12 +164,12 @@ SpriteRenderer:
   m_SortingLayerID: -1869315837
   m_SortingLayer: 1
   m_SortingOrder: 1
-  m_Sprite: {fileID: 21300000, guid: e4e0f96423946de48aa08e85c8bc1845, type: 3}
+  m_Sprite: {fileID: 21300000, guid: c15e0b4870ec4880aeeadd89a59b49a6, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 2.02, y: 2.25}
+  m_Size: {x: 25, y: 25}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -211,14 +211,14 @@ BoxCollider2D:
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 20.48, y: 20.48}
-    newSize: {x: 2.02, y: 2.25}
+    oldSize: {x: 25, y: 25}
+    newSize: {x: 25, y: 25}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
   serializedVersion: 2
-  m_Size: {x: 2.02, y: 2.25}
+  m_Size: {x: 11, y: 12.5}
   m_EdgeRadius: 0
 --- !u!50 &6510315053819362131
 Rigidbody2D:
@@ -257,7 +257,7 @@ Animator:
   m_GameObject: {fileID: 3559613325623783389}
   m_Enabled: 1
   m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 9100000, guid: 90fdea77999e43f408ddf37acb4daee8, type: 2}
+  m_Controller: {fileID: 9100000, guid: eaf7ec811a8d4c679f5d7028b95138db, type: 2}
   m_CullingMode: 0
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
@@ -287,10 +287,10 @@ MonoBehaviour:
   invertFacing: 0
   moveThreshold: 0.25
   stopDelay: 0.1
-  freezeWhenIdle: 1
+  freezeWhenIdle: 0
   attackAnimStart: 0
   attackStateName: Attack
-  attackSingleDirection: 1
+  attackSingleDirection: 0
   attackSpriteFacesRight: 1
   fallbackDeathFade: 1
   hitFlashColor: {r: 0.45, g: 0.95, b: 1, a: 1}
@@ -299,6 +299,7 @@ MonoBehaviour:
   directionInt: Direction
   windupTrigger: Windup
   attackTrigger: Attack
+  attackTypeInt: AttackType
   dieTrigger: Die
 --- !u!114 &7899067340565285490
 MonoBehaviour:
@@ -324,14 +325,6 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 0
   moveSpeed: 2.6
-  enableSpeedBoost: 1
-  boostCooldown: 7
-  boostChargeTime: 0.45
-  boostDuration: 2.5
-  boostSpeedMultiplier: 2.4
-  boostChargeColor: {r: 1, g: 0.35, b: 0.2, a: 1}
-  boostAfterimageColor: {r: 1, g: 0.22, b: 0.22, a: 0.55}
-  boostAfterimageInterval: 0.07
   meleeTriggerRange: 2.4
   meleeWindup: 0.55
   meleeHitOffset: 1.15
@@ -341,6 +334,13 @@ MonoBehaviour:
   meleeRecovery: 0.65
   meleeCooldown: 1.1
   meleeTelegraph: {fileID: 0}
+  enableWaveAttack: 1
+  waveTriggerRange: 4.2
+  waveCooldownRange: {x: 5, y: 9}
+  waveChance: 0.6
+  waveWindup: 0.68
+  waveRecovery: 0.75
+  waveWindupColor: {r: 1, g: 0.65, b: 0.2, a: 1}
   spawnRingWave: 1
   ringMaxRadius: 4.5
   ringExpandSpeed: 7.5
@@ -351,13 +351,23 @@ MonoBehaviour:
   waveProjectileLifetime: 2.5
   waveCanShieldBlock: 1
   waveColor: {r: 1, g: 0.35, b: 0.2, a: 1}
+  enableSpeedBoost: 1
+  boostCooldownRange: {x: 10, y: 16}
+  boostChance: 0.6
+  boostChargeTime: 0.45
+  boostDuration: 2.5
+  boostSpeedMultiplier: 2.4
+  boostChargeColor: {r: 1, g: 0.35, b: 0.2, a: 1}
+  boostAfterimageColor: {r: 1, g: 0.22, b: 0.22, a: 0.55}
+  boostAfterimageInterval: 0.07
   deathDestroyDelay: 0.8
   deathSparkColor: {r: 1, g: 0.4, b: 0.25, a: 1}
   deathEffectPrefab: {fileID: 0}
   hitClip: {fileID: 0}
   boostClip: {fileID: 0}
-  slamClip: {fileID: 0}
-  dieClip: {fileID: 0}
+  slamClip: {fileID: 8300000, guid: 2ba76eb1ae96e7d42abb0ddea89c9a32, type: 3}
+  waveClip: {fileID: 8300000, guid: 072334d9d33307b429febde89c5f92e6, type: 3}
+  dieClip: {fileID: 8300000, guid: 88225d0141bda0f469899cf33a3735c4, type: 3}
   onBossDied:
     m_PersistentCalls:
       m_Calls: []

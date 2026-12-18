@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Text.RegularExpressions;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -37,6 +38,11 @@ namespace Cainos.PixelArtTopDown_Basic
         public Color bubbleBorderColor = new Color(0.55f, 0.62f, 0.75f, 0.45f);
         public Color badgeBgColor = new Color(0.08f, 0.22f, 0.52f, 1f);
 
+        [Header("Typewriter & Juice")]
+        public bool enableTypewriter = true;
+        [Min(5f)] public float charsPerSecond = 52f;
+        public bool highlightKeywords = true;
+
         private CanvasGroup topBarGroup;
         private Button pauseButton;
         private Button guiderToggleButton;
@@ -46,13 +52,18 @@ namespace Cainos.PixelArtTopDown_Basic
         private RectTransform bubbleRect;
         private CanvasGroup bubbleGroup;
         private TMP_Text bubbleText;
+        private RectTransform badgeRect;
         private Image badgeIconImage;
+        private Image tutorialImage;
+        private RectTransform tutorialImageRect;
 
         private Vector2 bubbleAnchorPos;
         private Coroutine activeRoutine;
         private bool currentHideOnCombat;
         private bool isBubbleShowing;
         private string lastMessage;
+        private Sprite lastTutorialSprite;
+        private const float TutorialImageHeight = 190f;
 
         private static Sprite cachedRoundedSprite;
         private static Sprite cachedCircleSprite;
@@ -109,10 +120,21 @@ namespace Cainos.PixelArtTopDown_Basic
             {
                 bubbleGroup.alpha = 1f;
             }
+
+            if (guiderToggleButton != null)
+            {
+                float targetScale = (isBubbleShowing && !hideTopBar)
+                    ? 1f + 0.05f * Mathf.Sin(Time.unscaledTime * 6f)
+                    : 1f;
+                guiderToggleButton.transform.localScale = Vector3.Lerp(
+                    guiderToggleButton.transform.localScale,
+                    Vector3.one * targetScale,
+                    12f * Time.unscaledDeltaTime);
+            }
         }
 
         // ---------- Public API ----------
-        public static void Show(string message, float duration = -1f, bool hideWhenRoomTriggered = true, AudioClip sfxOverride = null)
+        public static void Show(string message, float duration = -1f, bool hideWhenRoomTriggered = true, AudioClip sfxOverride = null, Sprite tutorialSprite = null)
         {
             if (Instance == null)
             {
@@ -123,7 +145,7 @@ namespace Cainos.PixelArtTopDown_Basic
                 var go = new GameObject("GuiderHUD_Auto");
                 Instance = go.AddComponent<GuiderHUD>();
             }
-            Instance.ShowMessage(message, duration, hideWhenRoomTriggered, sfxOverride);
+            Instance.ShowMessage(message, duration, hideWhenRoomTriggered, sfxOverride, tutorialSprite);
         }
 
         public static void Dismiss()
@@ -131,16 +153,17 @@ namespace Cainos.PixelArtTopDown_Basic
             if (Instance != null) Instance.HideImmediateOrSlide();
         }
 
-        public void ShowMessage(string message, float duration = -1f, bool hideWhenRoomTriggered = true, AudioClip sfxOverride = null)
+        public void ShowMessage(string message, float duration = -1f, bool hideWhenRoomTriggered = true, AudioClip sfxOverride = null, Sprite tutorialSprite = null)
         {
             if (string.IsNullOrWhiteSpace(message) || bubbleRect == null) return;
 
             lastMessage = message;
+            lastTutorialSprite = tutorialSprite;
             float showTime = duration > 0f ? duration : defaultDuration;
             currentHideOnCombat = hideWhenRoomTriggered && hideOnCombatRoomTrigger;
 
             if (activeRoutine != null) StopCoroutine(activeRoutine);
-            activeRoutine = StartCoroutine(ShowBubbleRoutine(message, showTime, sfxOverride));
+            activeRoutine = StartCoroutine(ShowBubbleRoutine(message, showTime, sfxOverride, tutorialSprite));
         }
 
         public void HideImmediateOrSlide()
@@ -190,17 +213,66 @@ namespace Cainos.PixelArtTopDown_Basic
             }
         }
 
-        private IEnumerator ShowBubbleRoutine(string message, float duration, AudioClip sfxOverride)
+        private static string FormatGuiderMessage(string msg)
+        {
+            if (string.IsNullOrEmpty(msg) || msg.IndexOf('<') >= 0) return msg;
+            return Regex.Replace(
+                msg,
+                @"(\[LMB\]|\[RMB\]|\[Space\]|\[Shift\]|\[E\]|\b(?:Klik Kiri|Klik Kanan|Dash|Shield|Laser|Spasi|Boss)\b)",
+                "<color=#FFE066>$1</color>",
+                RegexOptions.IgnoreCase);
+        }
+
+        private IEnumerator ShowBubbleRoutine(string message, float duration, AudioClip sfxOverride, Sprite tutorialSprite)
         {
             isBubbleShowing = true;
-            bubbleText.text = message;
+            string formatted = highlightKeywords ? FormatGuiderMessage(message) : message;
+            bubbleText.text = formatted;
+            bubbleText.maxVisibleCharacters = int.MaxValue;
 
+            bool hasImg = tutorialSprite != null && tutorialImage != null;
             float maxTextWidth = Mathf.Max(80f, bubbleWidth - 90f);
-            float textHeight = bubbleText.GetPreferredValues(message, maxTextWidth, 1000f).y + 24f;
-            float h = Mathf.Max(bubbleMinHeight, textHeight);
-            bubbleRect.sizeDelta = new Vector2(bubbleWidth, h);
+            float textHeight = bubbleText.GetPreferredValues(formatted, maxTextWidth, 1000f).y + 24f;
+            float totalHeight = hasImg
+                ? Mathf.Max(bubbleMinHeight, textHeight + TutorialImageHeight + 12f)
+                : Mathf.Max(bubbleMinHeight, textHeight);
+            bubbleRect.sizeDelta = new Vector2(bubbleWidth, totalHeight);
+
+            var tr = bubbleText.rectTransform;
+            if (hasImg)
+            {
+                tr.offsetMin = new Vector2(18f, TutorialImageHeight + 14f);
+                tr.offsetMax = new Vector2(-72f, -10f);
+                if (badgeRect != null)
+                {
+                    badgeRect.anchorMin = new Vector2(1f, 1f);
+                    badgeRect.anchorMax = new Vector2(1f, 1f);
+                    badgeRect.pivot = new Vector2(1f, 1f);
+                    badgeRect.anchoredPosition = new Vector2(-12f, -12f);
+                }
+                tutorialImage.sprite = tutorialSprite;
+                tutorialImage.gameObject.SetActive(true);
+            }
+            else
+            {
+                tr.offsetMin = new Vector2(18f, 10f);
+                tr.offsetMax = new Vector2(-72f, -10f);
+                if (badgeRect != null)
+                {
+                    badgeRect.anchorMin = new Vector2(1f, 0.5f);
+                    badgeRect.anchorMax = new Vector2(1f, 0.5f);
+                    badgeRect.pivot = new Vector2(1f, 0.5f);
+                    badgeRect.anchoredPosition = new Vector2(-12f, 0f);
+                }
+                if (tutorialImage != null) tutorialImage.gameObject.SetActive(false);
+            }
 
             bubbleRect.gameObject.SetActive(true);
+            bubbleText.ForceMeshUpdate();
+            int totalChars = bubbleText.textInfo != null && bubbleText.textInfo.characterCount > 0
+                ? bubbleText.textInfo.characterCount
+                : formatted.Length;
+            if (enableTypewriter) bubbleText.maxVisibleCharacters = 0;
 
             AudioClip clip = sfxOverride != null ? sfxOverride : messageAppearSfx;
             PlayAppearSfx(clip);
@@ -216,10 +288,33 @@ namespace Cainos.PixelArtTopDown_Basic
                 float ease = 1f - Mathf.Pow(1f - k, 3f);
                 bubbleRect.anchoredPosition = Vector2.Lerp(hiddenPos, bubbleAnchorPos, ease);
                 bubbleGroup.alpha = PauseManager.IsPaused ? 0f : ease;
+                if (badgeIconImage != null)
+                {
+                    float pop = 1f + 0.22f * Mathf.Sin(k * Mathf.PI);
+                    badgeIconImage.transform.localScale = Vector3.one * pop;
+                }
                 yield return null;
             }
             bubbleRect.anchoredPosition = bubbleAnchorPos;
             bubbleGroup.alpha = PauseManager.IsPaused ? 0f : 1f;
+            if (badgeIconImage != null) badgeIconImage.transform.localScale = Vector3.one;
+
+            // Typewriter reveal (layout tetap stabil karena pakai maxVisibleCharacters)
+            if (enableTypewriter && totalChars > 0)
+            {
+                float revealed = 0f;
+                while (revealed < totalChars)
+                {
+                    if (!PauseManager.IsPaused)
+                    {
+                        bubbleGroup.alpha = 1f;
+                        revealed += charsPerSecond * Time.deltaTime;
+                        bubbleText.maxVisibleCharacters = Mathf.Clamp(Mathf.FloorToInt(revealed), 0, totalChars);
+                    }
+                    yield return null;
+                }
+            }
+            bubbleText.maxVisibleCharacters = int.MaxValue;
 
             // Tunggu sesuai durasi (hanya berjalan saat tidak pause)
             float elapsed = 0f;
@@ -269,7 +364,7 @@ namespace Cainos.PixelArtTopDown_Basic
         private void OnGuiderBadgeClicked()
         {
             if (isBubbleShowing) HideImmediateOrSlide();
-            else if (!string.IsNullOrEmpty(lastMessage)) ShowMessage(lastMessage, defaultDuration, true);
+            else if (!string.IsNullOrEmpty(lastMessage)) ShowMessage(lastMessage, defaultDuration, true, null, lastTutorialSprite);
         }
 
         // ---------- UI Builder ----------
@@ -369,7 +464,7 @@ namespace Cainos.PixelArtTopDown_Basic
             // Circular AI/Guider Badge di kanan
             var badgeGo = new GameObject("GuiderBadge");
             badgeGo.transform.SetParent(innerRect, false);
-            var badgeRect = badgeGo.AddComponent<RectTransform>();
+            badgeRect = badgeGo.AddComponent<RectTransform>();
             badgeRect.anchorMin = new Vector2(1f, 0.5f);
             badgeRect.anchorMax = new Vector2(1f, 0.5f);
             badgeRect.pivot = new Vector2(1f, 0.5f);
@@ -416,6 +511,20 @@ namespace Cainos.PixelArtTopDown_Basic
             tr.anchorMax = Vector2.one;
             tr.offsetMin = new Vector2(18f, 10f);
             tr.offsetMax = new Vector2(-72f, -10f);
+
+            // Gambar tutorial opsional di bagian bawah bubble
+            var imgGo = new GameObject("TutorialImage");
+            imgGo.transform.SetParent(innerRect, false);
+            tutorialImageRect = imgGo.AddComponent<RectTransform>();
+            tutorialImageRect.anchorMin = new Vector2(0.5f, 0f);
+            tutorialImageRect.anchorMax = new Vector2(0.5f, 0f);
+            tutorialImageRect.pivot = new Vector2(0.5f, 0f);
+            tutorialImageRect.anchoredPosition = new Vector2(0f, 10f);
+            tutorialImageRect.sizeDelta = new Vector2(bubbleWidth - 36f, TutorialImageHeight - 8f);
+            tutorialImage = imgGo.AddComponent<Image>();
+            tutorialImage.preserveAspect = true;
+            tutorialImage.raycastTarget = false;
+            imgGo.SetActive(false);
 
             bubbleBorderGo.SetActive(false);
         }

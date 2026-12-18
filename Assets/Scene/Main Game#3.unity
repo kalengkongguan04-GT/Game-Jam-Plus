@@ -455,6 +455,11 @@ PrefabInstance:
       propertyPath: useHealthSystem
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 4419677960316258661, guid: 9f8f35418d5db7c47b497e70724ada95,
+        type: 3}
+      propertyPath: laserLine
+      value: 
+      objectReference: {fileID: 998442782}
     - target: {fileID: 6174888260186838376, guid: 9f8f35418d5db7c47b497e70724ada95,
         type: 3}
       propertyPath: m_LocalPosition.x
@@ -728,7 +733,7 @@ MonoBehaviour:
     type: 3}
   m_PrefabInstance: {fileID: 297596109}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 297596114}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3d6887a60efa29a4c8cdf54d128916c7, type: 3}
@@ -772,6 +777,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   showTimer: 1
   timerMode: 1
+  perRoomCountdownOnly: 1
   countdownSeconds: 120
   killPlayerOnTimeout: 1
   baseScore: 1000
@@ -781,6 +787,7 @@ MonoBehaviour:
   timerOffset: {x: 0, y: -18}
   timerSize: {x: 150, y: 38}
   timerWarningColor: {r: 1, g: 0.35, b: 0.32, a: 1}
+  rushBgmThresholdSeconds: 10
   panelOffset: {x: 0, y: -62}
   panelSize: {x: 180, y: 40}
   panelBgColor: {r: 0.06, g: 0.08, b: 0.11, a: 0.72}
@@ -792,6 +799,12 @@ MonoBehaviour:
   arrowBobSpeed: 5
   arrowScale: 0.42
   arrowColor: {r: 0.35, g: 1, b: 0.65, a: 0.95}
+--- !u!1 &297596114 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5921233376370169400, guid: c59513adf532fc242b8912a0efcde796,
+    type: 3}
+  m_PrefabInstance: {fileID: 297596109}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &480592464
 GameObject:
   m_ObjectHideFlags: 0
@@ -927,7 +940,7 @@ MonoBehaviour:
   - {fileID: 1187914876}
   entryMargin: 3.2
   useCountdown: 1
-  countdownSeconds: 110
+  countdownSeconds: 360
   onLock:
     m_PersistentCalls:
       m_Calls: []
@@ -1133,7 +1146,7 @@ MonoBehaviour:
   - {fileID: 1415876901}
   entryMargin: 1.5
   useCountdown: 1
-  countdownSeconds: 75
+  countdownSeconds: 180
   onLock:
     m_PersistentCalls:
       m_Calls: []
@@ -1774,6 +1787,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 100466a376e02754c9bca45f5fb84651, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!120 &998442782 stripped
+LineRenderer:
+  m_CorrespondingSourceObject: {fileID: 4448841248047555656, guid: e17eeddda52244448bd71ef8c68f64e0,
+    type: 3}
+  m_PrefabInstance: {fileID: 998442779}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1187914876
 GameObject:
   m_ObjectHideFlags: 0
@@ -2134,6 +2153,11 @@ PrefabInstance:
       propertyPath: m_Name
       value: SceneMusic
       objectReference: {fileID: 0}
+    - target: {fileID: 6234843965627607825, guid: 0af6d9ea3b9997e40b5d29ebf2d594cd,
+        type: 3}
+      propertyPath: music
+      value: 
+      objectReference: {fileID: 8300000, guid: 4d7e304941401174d83edba63ea1c995, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -2445,12 +2469,6 @@ BoxCollider2D:
   serializedVersion: 2
   m_Size: {x: 5.98, y: 4.49}
   m_EdgeRadius: 0
---- !u!1 &297596114 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 5921233376370169400, guid: c59513adf532fc242b8912a0efcde796,
-    type: 3}
-  m_PrefabInstance: {fileID: 297596109}
-  m_PrefabAsset: {fileID: 0}
 --- !u!114 &9200000001
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2479,6 +2497,9 @@ MonoBehaviour:
   bubbleBgColor: {r: 0.11, g: 0.12, b: 0.16, a: 0.94}
   bubbleBorderColor: {r: 0.55, g: 0.62, b: 0.75, a: 0.45}
   badgeBgColor: {r: 0.08, g: 0.22, b: 0.52, a: 1}
+  enableTypewriter: 1
+  charsPerSecond: 52
+  highlightKeywords: 1
 --- !u!1 &9200000010
 GameObject:
   m_ObjectHideFlags: 0
@@ -2523,8 +2544,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 79ef8d62e19c10847a6d4593471bd72c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  guiderText: There's a powerful monster here. One hit won't be enough to take it down.
-  sequence: []
+  guiderText: 
+  guiderImage: {fileID: 0}
+  sequence:
+  - text: HP System online (3 HP)! You can now survive up to 3 hits.
+    duration: 5.5
+    untilStageCleared: 0
+    hideOnCombatRoomTrigger: 0
+    image: {fileID: 0}
+  - text: A powerful Boss awaits. Block shockwaves with Shield or time your E Dash
+      carefully!
+    duration: 10
+    untilStageCleared: 0
+    hideOnCombatRoomTrigger: 0
+    image: {fileID: 0}
   targetRoom: {fileID: 941160744}
   displayDuration: 15
   hideOnCombatRoomTrigger: 0
@@ -2627,15 +2660,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   guiderText: 
+  guiderImage: {fileID: 0}
   sequence:
   - text: We've reached the end.
     duration: 5
     untilStageCleared: 0
     hideOnCombatRoomTrigger: 0
+    image: {fileID: 0}
   - text: Finish this. Defeat every last enemy!!!
     duration: 15
     untilStageCleared: 0
     hideOnCombatRoomTrigger: 0
+    image: {fileID: 0}
   targetRoom: {fileID: 871885096}
   displayDuration: 15
   hideOnCombatRoomTrigger: 0
